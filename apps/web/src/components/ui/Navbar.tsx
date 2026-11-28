@@ -3,7 +3,7 @@
 import React, { useState } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
-import { ShoppingCart, User, Search } from 'lucide-react';
+import { ShoppingBag, Search } from 'lucide-react';
 import { useCartStore } from '@/store/use-cart-store';
 import { useAuthStore } from '@/store/use-auth-store';
 
@@ -20,80 +20,89 @@ export function Navbar() {
   };
 
   return (
-    <header className="sticky top-0 z-50 bg-white border-b border-gray-200 shadow-sm">
+    <header className="sticky top-0 z-50 bg-paper/95 backdrop-blur-sm border-b border-ink/[0.08]">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="flex items-center justify-between h-16 gap-4">
-          {/* Brand Logo */}
-          <Link href="/" className="flex items-center gap-2 flex-shrink-0">
-            <span className="text-2xl font-black tracking-tight text-blue-600">
-              MERCANTIX
+        <div className="flex items-center justify-between h-16 gap-6">
+          <Link href="/" className="flex items-center gap-2.5 flex-shrink-0 group">
+            <span className="h-5 w-5 rounded-[4px] bg-ink flex items-center justify-center">
+              <span className="h-2 w-2 rounded-[2px] bg-ember" />
             </span>
-            <span className="hidden sm:inline-block text-xs uppercase px-2 py-0.5 font-semibold bg-blue-100 text-blue-800 rounded">
-              Marketplace
+            <span className="text-[17px] font-medium tracking-tight text-ink">
+              Mercantix
             </span>
           </Link>
 
-          {/* Search Bar */}
-          <form onSubmit={handleSearch} className="flex-1 max-w-lg hidden md:block">
+          <form onSubmit={handleSearch} className="flex-1 max-w-md hidden md:block">
             <div className="relative">
+              <Search
+                className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-ink-muted pointer-events-none"
+                strokeWidth={1.5}
+              />
               <input
                 type="text"
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
-                placeholder="Search products, brands, and categories..."
-                className="w-full pl-10 pr-4 py-2 border border-gray-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                placeholder="Search"
+                aria-label="Search catalog"
+                className="w-full h-9 pl-9 pr-3 bg-linen border border-ink/[0.1] rounded-lg text-[14px] text-ink placeholder:text-ink-muted focus:outline-none focus:border-ink/30 transition-colors duration-150 ease-craft"
               />
-              <Search className="absolute left-3 top-2.5 h-4 w-4 text-gray-400" />
             </div>
           </form>
 
-          {/* Actions */}
-          <div className="flex items-center gap-4">
-            {/* Products link */}
+          <nav className="flex items-center gap-5 text-[14px]">
             <Link
               href="/products"
-              className="text-sm font-medium text-gray-700 hover:text-blue-600 transition"
+              className="text-ink-secondary hover:text-ink transition-colors duration-150 ease-craft"
             >
               Catalog
             </Link>
-
-            {/* Cart Link with Badge */}
             <Link
-              href="/cart"
-              className="relative p-2 text-gray-700 hover:text-blue-600 transition"
-              aria-label="Shopping Cart"
+              href="/vendor/dashboard"
+              className="hidden sm:inline text-ink-secondary hover:text-ink transition-colors duration-150 ease-craft"
             >
-              <ShoppingCart className="h-6 w-6" />
-              {itemCount > 0 && (
-                <span className="absolute -top-1 -right-1 bg-blue-600 text-white text-xs font-bold rounded-full h-5 w-5 flex items-center justify-center">
-                  {itemCount}
-                </span>
-              )}
+              Sell
             </Link>
 
-            {/* Auth status */}
+            <Link
+              href="/cart"
+              className="flex items-center gap-1.5 text-ink-secondary hover:text-ink transition-colors duration-150 ease-craft"
+              aria-label="Shopping bag"
+            >
+              <ShoppingBag className="h-4 w-4" strokeWidth={1.5} />
+              <span className="font-mono text-[12px] tabular-nums text-ink-muted">
+                {itemCount}
+              </span>
+            </Link>
+
             {isAuthenticated ? (
-              <div className="flex items-center gap-3">
-                <span className="text-sm text-gray-600 hidden lg:inline">
+              <div className="flex items-center gap-4 pl-2 border-l border-ink/[0.08]">
+                <span className="text-[13px] text-ink-muted hidden lg:inline truncate max-w-[160px]">
                   {user?.email}
                 </span>
                 <button
                   onClick={logout}
-                  className="text-xs font-medium text-red-600 hover:text-red-800 transition px-2 py-1 border border-red-200 rounded"
+                  className="text-[13px] text-ink-secondary hover:text-ember transition-colors duration-150 ease-craft"
                 >
-                  Logout
+                  Log out
                 </button>
               </div>
             ) : (
-              <Link
-                href="/login"
-                className="flex items-center gap-1.5 text-sm font-medium text-white bg-blue-600 hover:bg-blue-700 transition px-4 py-2 rounded-lg"
-              >
-                <User className="h-4 w-4" />
-                <span>Sign In</span>
-              </Link>
+              <div className="flex items-center gap-4 pl-2 border-l border-ink/[0.08]">
+                <Link
+                  href="/login"
+                  className="text-ink-secondary hover:text-ink transition-colors duration-150 ease-craft"
+                >
+                  Log in
+                </Link>
+                <Link
+                  href="/register"
+                  className="h-9 px-4 rounded-lg bg-ink text-linen text-[13px] font-medium inline-flex items-center hover:bg-ink/90 transition-colors duration-150 ease-craft"
+                >
+                  Open account
+                </Link>
+              </div>
             )}
-          </div>
+          </nav>
         </div>
       </div>
     </header>

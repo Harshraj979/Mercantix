@@ -2,7 +2,7 @@
 
 import React, { useState } from 'react';
 import Link from 'next/link';
-import { ShoppingCart, Check } from 'lucide-react';
+import { ShoppingBag, Check } from 'lucide-react';
 import { ProductResponse } from '@mercantix/contracts';
 import { useCartStore } from '@/store/use-cart-store';
 import { useAuthStore } from '@/store/use-auth-store';
@@ -20,7 +20,7 @@ export function ProductCard({ product }: ProductCardProps) {
   const handleAddToCart = async (e: React.MouseEvent) => {
     e.preventDefault();
     if (!accessToken) {
-      alert('Please sign in to add items to your cart.');
+      alert('Please sign in to add items to your bag.');
       return;
     }
 
@@ -30,73 +30,68 @@ export function ProductCard({ product }: ProductCardProps) {
       setIsAdded(true);
       setTimeout(() => setIsAdded(false), 1500);
     } catch (err: any) {
-      alert(err?.message || 'Failed to add item to cart');
+      alert(err?.message || 'Failed to add item to bag');
     } finally {
       setIsAdding(false);
     }
   };
 
   return (
-    <div className="group relative bg-white border border-gray-200 rounded-xl overflow-hidden hover:shadow-lg transition-all duration-200 flex flex-col justify-between">
+    <div className="group bg-linen border border-ink/[0.09] rounded-xl p-3 hover:border-ink/20 transition-colors duration-150 ease-craft flex flex-col justify-between">
       <Link href={`/products/${product.slug}`} className="block">
-        {/* Image Placeholder or First Image */}
-        <div className="aspect-square w-full bg-gray-100 flex items-center justify-center overflow-hidden">
+        <div className="aspect-square w-full bg-sand/60 rounded-lg flex items-center justify-center overflow-hidden">
           {product.images && product.images.length > 0 ? (
             <img
               src={product.images[0].storageKey}
               alt={product.images[0].altText || product.name}
-              className="w-full h-full object-cover group-hover:scale-105 transition duration-300"
+              className="w-full h-full object-cover"
             />
           ) : (
-            <span className="text-gray-400 text-sm font-medium">No Image</span>
+            <span className="text-ink-muted text-[12px] font-mono">No image</span>
           )}
         </div>
 
-        {/* Content */}
-        <div className="p-4">
-          <div className="flex items-center justify-between text-xs text-gray-500 mb-1">
+        <div className="pt-3 pb-4 px-1 space-y-1.5">
+          <div className="flex items-center justify-between gap-2 text-[12px] text-ink-muted">
             <span className="truncate">{product.categoryName || 'General'}</span>
             {product.vendorName && (
-              <span className="bg-gray-100 px-2 py-0.5 rounded text-gray-700 font-medium truncate max-w-[120px]">
+              <span className="truncate max-w-[120px] font-mono text-[11px]">
                 {product.vendorName}
               </span>
             )}
           </div>
 
-          <h3 className="text-sm font-semibold text-gray-900 line-clamp-2 mb-2 group-hover:text-blue-600 transition">
+          <h3 className="text-[14px] font-medium text-ink leading-5 line-clamp-2 group-hover:text-ember transition-colors duration-150 ease-craft">
             {product.name}
           </h3>
 
-          <div className="flex items-baseline gap-1">
-            <span className="text-lg font-bold text-gray-900">
-              ₹{Number(product.price).toLocaleString('en-IN', { minimumFractionDigits: 2 })}
-            </span>
+          <div className="pt-1 font-mono text-[15px] font-medium text-ink tabular-nums">
+            ₹{Number(product.price).toLocaleString('en-IN', { minimumFractionDigits: 2 })}
           </div>
         </div>
       </Link>
 
-      {/* Action button */}
-      <div className="p-4 pt-0">
-        <button
-          onClick={handleAddToCart}
-          disabled={isAdding}
-          className={`w-full py-2 px-3 rounded-lg text-sm font-medium flex items-center justify-center gap-2 transition ${
-            isAdded
-              ? 'bg-green-600 text-white'
-              : 'bg-blue-600 hover:bg-blue-700 text-white'
-          }`}
-        >
-          {isAdded ? (
-            <>
-              <Check className="h-4 w-4" /> Added
-            </>
-          ) : (
-            <>
-              <ShoppingCart className="h-4 w-4" /> Add to Cart
-            </>
-          )}
-        </button>
-      </div>
+      <button
+        onClick={handleAddToCart}
+        disabled={isAdding}
+        className={`w-full h-9 px-3 rounded-lg text-[13px] font-medium flex items-center justify-center gap-2 transition-colors duration-150 ease-craft ${
+          isAdded
+            ? 'bg-emerald-700 text-linen'
+            : 'bg-sand/80 hover:bg-ink hover:text-linen text-ink border border-ink/[0.08]'
+        }`}
+      >
+        {isAdded ? (
+          <>
+            <Check className="h-4 w-4" strokeWidth={1.5} />
+            <span>Added</span>
+          </>
+        ) : (
+          <>
+            <ShoppingBag className="h-4 w-4" strokeWidth={1.5} />
+            <span>Add to bag</span>
+          </>
+        )}
+      </button>
     </div>
   );
 }

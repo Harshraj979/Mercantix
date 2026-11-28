@@ -3,18 +3,22 @@
 @tailwind utilities;
 
 :root {
-  --foreground-rgb: 15, 23, 42;
-  --background-start-rgb: 248, 250, 252;
-  --background-end-rgb: 255, 255, 255;
+  --bg-paper: #f7f4ee;
+  --bg-linen: #fdfbf7;
+  --bg-sand: #efe9df;
+  --text-ink: #1f1b16;
+  --text-secondary: #5e554a;
+  --text-muted: #7b7266;
+  --hairline: rgba(31, 27, 22, 0.09);
+  --accent-ember: #b44c2e;
 }
 
 body {
-  color: rgb(var(--foreground-rgb));
-  background: linear-gradient(
-      to bottom,
-      transparent,
-      rgb(var(--background-end-rgb))
-    )
-    rgb(var(--background-start-rgb));
+  color: var(--text-ink);
+  background-color: var(--bg-paper);
   min-height: 100vh;
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
 }
