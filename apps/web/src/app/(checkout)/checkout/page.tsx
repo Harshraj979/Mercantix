@@ -136,16 +136,69 @@ function CheckoutContent() {
         },
       );
 
-      // 4. Verify/Capture payment (Simulated gateway verification)
-      await apiClient<PaymentDetailsResponse>('/payments/verify', {
-        method: 'POST',
-        token: accessToken,
-        body: JSON.stringify({
-          orderId: order.id,
-          providerReference: initiation.providerReference,
-          signature: 'simulated_authorized_signature',
-        }),
-      });
+      // 4. Verify/Capture payment (Razorpay modal when configured, simulated fallback otherwise)
+      if (initiation.metadata?.mode === 'razorpay' && initiation.metadata?.keyId) {
+        await new Promise<void>((resolve, reject) => {
+          const openModal = () => {
+            const RazorpayCtor = (window as any).Razorpay;
+            if (!RazorpayCtor) {
+              reject(new Error('Razorpay SDK unavailable'));
+              return;
+            }
+            const rzp = new RazorpayCtor({
+              key: initiation.metadata!.keyId,
+              amount: Math.round(initiation.amount * 100),
+              currency: initiation.currency,
+              name: 'Mercantix',
+              description: `Order ${order.id}`,
+              order_id: initiation.providerReference,
+              handler: async (resp: {
+                razorpay_order_id: string;
+                razorpay_payment_id: string;
+                razorpay_signature: string;
+              }) => {
+                try {
+                  await apiClient<PaymentDetailsResponse>('/payments/verify', {
+                    method: 'POST',
+                    token: accessToken,
+                    body: JSON.stringify({
+                      orderId: order.id,
+                      providerReference: resp.razorpay_order_id,
+                      razorpayPaymentId: resp.razorpay_payment_id,
+                      signature: resp.razorpay_signature,
+                    }),
+                  });
+                  resolve();
+                } catch (err) {
+                  reject(err);
+                }
+              },
+              modal: { ondismiss: () => reject(new Error('Payment cancelled')) },
+            });
+            rzp.open();
+          };
+
+          if ((window as any).Razorpay) {
+            openModal();
+            return;
+          }
+          const script = document.createElement('script');
+          script.src = 'https://checkout.razorpay.com/v1/checkout.js';
+          script.onload = openModal;
+          script.onerror = () => reject(new Error('Failed to load Razorpay Checkout'));
+          document.body.appendChild(script);
+        });
+      } else {
+        await apiClient<PaymentDetailsResponse>('/payments/verify', {
+          method: 'POST',
+          token: accessToken,
+          body: JSON.stringify({
+            orderId: order.id,
+            providerReference: initiation.providerReference,
+            signature: 'simulated_authorized_signature',
+          }),
+        });
+      }
 
       // 5. Clear local cart store
       await clearCart(accessToken);
