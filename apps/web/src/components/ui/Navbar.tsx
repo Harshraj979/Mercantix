@@ -1,14 +1,23 @@
 'use client';
 
-import React from 'react';
+import React, { useState } from 'react';
 import Link from 'next/link';
-import { ShoppingCart, User, Search, Store } from 'lucide-react';
+import { useRouter } from 'next/navigation';
+import { ShoppingCart, User, Search } from 'lucide-react';
 import { useCartStore } from '@/store/use-cart-store';
 import { useAuthStore } from '@/store/use-auth-store';
 
 export function Navbar() {
+  const router = useRouter();
+  const [searchQuery, setSearchQuery] = useState('');
   const itemCount = useCartStore((state) => state.getItemCount());
   const { user, isAuthenticated, logout } = useAuthStore();
+
+  const handleSearch = (e: React.FormEvent) => {
+    e.preventDefault();
+    const trimmed = searchQuery.trim();
+    router.push(trimmed ? `/products?search=${encodeURIComponent(trimmed)}` : '/products');
+  };
 
   return (
     <header className="sticky top-0 z-50 bg-white border-b border-gray-200 shadow-sm">
@@ -25,16 +34,18 @@ export function Navbar() {
           </Link>
 
           {/* Search Bar */}
-          <div className="flex-1 max-w-lg hidden md:block">
+          <form onSubmit={handleSearch} className="flex-1 max-w-lg hidden md:block">
             <div className="relative">
               <input
                 type="text"
+                value={searchQuery}
+                onChange={(e) => setSearchQuery(e.target.value)}
                 placeholder="Search products, brands, and categories..."
                 className="w-full pl-10 pr-4 py-2 border border-gray-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent"
               />
               <Search className="absolute left-3 top-2.5 h-4 w-4 text-gray-400" />
             </div>
-          </div>
+          </form>
 
           {/* Actions */}
           <div className="flex items-center gap-4">
