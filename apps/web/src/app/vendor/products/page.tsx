@@ -36,6 +36,7 @@ export default function VendorProductsPage() {
   const [stock, setStock] = useState('10');
   const [description, setDescription] = useState('');
   const [imageKey, setImageKey] = useState('');
+  const [uploadingImage, setUploadingImage] = useState(false);
   const [tagsInput, setTagsInput] = useState('');
 
   const loadData = async () => {
@@ -62,6 +63,29 @@ export default function VendorProductsPage() {
   useEffect(() => {
     loadData();
   }, [accessToken]);
+
+  const handleImageUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file || !accessToken) return;
+    setUploadingImage(true);
+    setFeedback(null);
+    try {
+      const formData = new FormData();
+      formData.append('file', file);
+      const res = await fetch('/api/v1/uploads', {
+        method: 'POST',
+        headers: { Authorization: `Bearer ${accessToken}` },
+        body: formData,
+      });
+      const data = await res.json();
+      if (!res.ok) throw new Error(data?.message || 'Upload failed');
+      setImageKey(data.url);
+    } catch (err: any) {
+      setFeedback({ text: err?.message || 'Image upload failed', type: 'error' });
+    } finally {
+      setUploadingImage(false);
+    }
+  };
 
   const handleCreateProduct = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -361,14 +385,33 @@ export default function VendorProductsPage() {
                 </div>
 
                 <div>
-                  <label className="block text-xs font-semibold text-slate-700 mb-1">Image URL / Storage Key</label>
-                  <input
-                    type="text"
-                    value={imageKey}
-                    onChange={(e) => setImageKey(e.target.value)}
-                    placeholder="https://images.unsplash.com/..."
-                    className="w-full px-3 py-2 text-sm rounded-lg border border-slate-200 focus:outline-none focus:ring-2 focus:ring-blue-600"
-                  />
+                  <label className="block text-xs font-semibold text-slate-700 mb-1">Product Image</label>
+                  <div className="flex items-center gap-2">
+                    <label className="px-3 py-2 text-xs font-semibold rounded-lg border border-slate-200 bg-slate-50 hover:bg-slate-100 cursor-pointer whitespace-nowrap">
+                      {uploadingImage ? 'Uploading...' : 'Upload File'}
+                      <input
+                        type="file"
+                        accept="image/jpeg,image/png,image/webp,image/gif"
+                        onChange={handleImageUpload}
+                        disabled={uploadingImage}
+                        className="hidden"
+                      />
+                    </label>
+                    <input
+                      type="text"
+                      value={imageKey}
+                      onChange={(e) => setImageKey(e.target.value)}
+                      placeholder="or paste image URL"
+                      className="w-full px-3 py-2 text-sm rounded-lg border border-slate-200 focus:outline-none focus:ring-2 focus:ring-blue-600"
+                    />
+                  </div>
+                  {imageKey && (
+                    <img
+                      src={imageKey}
+                      alt="Preview"
+                      className="mt-2 h-16 w-16 object-cover rounded-lg border border-slate-200"
+                    />
+                  )}
                 </div>
               </div>
 

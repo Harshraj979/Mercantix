@@ -31,3 +31,7 @@ packages/database/src/generated/
 Thumbs.db
 .vscode/
 .idea/
+
+# Local uploaded media
+apps/web/public/uploads/*
+!apps/web/public/uploads/.gitkeep
