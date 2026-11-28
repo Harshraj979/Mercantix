@@ -1,5 +1,6 @@
 /** @type {import('tailwindcss').Config} */
 module.exports = {
+  darkMode: 'class',
   content: [
     './src/pages/**/*.{js,ts,jsx,tsx,mdx}',
     './src/components/**/*.{js,ts,jsx,tsx,mdx}',
@@ -13,22 +14,22 @@ module.exports = {
         mono: ['var(--font-mono)', 'ui-monospace', 'monospace'],
       },
       colors: {
-        canvas: '#F9F9FB',
-        surface: '#FFFFFF',
-        well: '#F0F1F5',
-        edge: '#E2E4EC',
+        canvas:  'var(--color-canvas)',
+        surface: 'var(--color-surface)',
+        well:    'var(--color-well)',
+        edge:    'var(--color-edge)',
         ink: {
-          DEFAULT: '#111116',
-          secondary: '#555566',
-          muted: '#888899',
+          DEFAULT:   'var(--color-ink)',
+          secondary: 'var(--color-ink-secondary)',
+          muted:     'var(--color-ink-muted)',
         },
         accent: {
-          DEFAULT: '#E5484D',
-          hover: '#CD2B31',
+          DEFAULT: 'var(--color-accent)',
+          hover:   'var(--color-accent-hover)',
         },
-        ok: '#16A34A',
-        danger: '#DC2626',
-        warn: '#D97706',
+        ok:     'var(--color-ok)',
+        danger: 'var(--color-danger)',
+        warn:   'var(--color-warn)',
       },
       transitionTimingFunction: {
         craft: 'cubic-bezier(0.22, 1, 0.36, 1)',

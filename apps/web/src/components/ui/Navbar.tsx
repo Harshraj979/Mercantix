@@ -4,6 +4,7 @@ import React, { useState } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { ShoppingBag, Search } from 'lucide-react';
+import { ThemeToggle } from '@/components/ui/ThemeToggle';
 import { useCartStore } from '@/store/use-cart-store';
 import { useAuthStore } from '@/store/use-auth-store';
 
@@ -73,6 +74,8 @@ export function Navbar() {
               <ShoppingBag className="h-4 w-4" strokeWidth={1.5} />
               <span className="font-mono text-[12px] tabular-nums text-ink-muted">{itemCount}</span>
             </Link>
+
+            <ThemeToggle />
 
             {isAuthenticated ? (
               <div className="flex items-center gap-4 pl-4 border-l border-edge">

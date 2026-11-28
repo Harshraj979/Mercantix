@@ -2,22 +2,43 @@
 @tailwind components;
 @tailwind utilities;
 
+/* ── Light mode (default) ── */
 :root {
-  --bg-canvas: #f9f9fb;
-  --bg-surface: #ffffff;
-  --bg-well: #f0f1f5;
-  --border-edge: #e2e4ec;
-  --text-ink: #111116;
-  --text-secondary: #555566;
-  --text-muted: #888899;
-  --accent: #e5484d;
-  --accent-hover: #cd2b31;
+  --color-canvas:        #f9f9fb;
+  --color-surface:       #ffffff;
+  --color-well:          #f0f1f5;
+  --color-edge:          #e2e4ec;
+  --color-ink:           #111116;
+  --color-ink-secondary: #555566;
+  --color-ink-muted:     #888899;
+  --color-accent:        #e5484d;
+  --color-accent-hover:  #cd2b31;
+  --color-ok:            #16a34a;
+  --color-danger:        #dc2626;
+  --color-warn:          #d97706;
+}
+
+/* ── Dark mode ── */
+.dark {
+  --color-canvas:        #0f0f11;
+  --color-surface:       #17171b;
+  --color-well:          #222228;
+  --color-edge:          #2e2e38;
+  --color-ink:           #ededf0;
+  --color-ink-secondary: #9898aa;
+  --color-ink-muted:     #64646e;
+  --color-accent:        #f2555a;
+  --color-accent-hover:  #e5484d;
+  --color-ok:            #22c55e;
+  --color-danger:        #f87171;
+  --color-warn:          #fbbf24;
 }
 
 body {
-  color: var(--text-ink);
-  background-color: var(--bg-canvas);
+  color: var(--color-ink);
+  background-color: var(--color-canvas);
   min-height: 100vh;
+  transition: background-color 150ms ease, color 150ms ease;
 }
 
 .tabular-nums {
