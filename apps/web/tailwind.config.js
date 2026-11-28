@@ -8,30 +8,27 @@ module.exports = {
   theme: {
     extend: {
       fontFamily: {
+        display: ['var(--font-display)', 'system-ui', 'sans-serif'],
         sans: ['var(--font-sans)', 'system-ui', 'sans-serif'],
-        serif: ['var(--font-serif)', 'Georgia', 'serif'],
         mono: ['var(--font-mono)', 'ui-monospace', 'monospace'],
       },
       colors: {
-        paper: '#F7F4EE',
-        linen: '#FDFBF7',
-        sand: '#EFE9DF',
+        canvas: '#F9F9FB',
+        surface: '#FFFFFF',
+        well: '#F0F1F5',
+        edge: '#E2E4EC',
         ink: {
-          DEFAULT: '#1F1B16',
-          secondary: '#5E554A',
-          muted: '#7B7266',
+          DEFAULT: '#111116',
+          secondary: '#555566',
+          muted: '#888899',
         },
-        ember: {
-          DEFAULT: '#B44C2E',
-          hover: '#9A3D22',
+        accent: {
+          DEFAULT: '#E5484D',
+          hover: '#CD2B31',
         },
-        primary: {
-          50: '#FDF6F3',
-          100: '#FAEAE3',
-          500: '#C95D3D',
-          600: '#B44C2E',
-          700: '#9A3D22',
-        },
+        ok: '#16A34A',
+        danger: '#DC2626',
+        warn: '#D97706',
       },
       transitionTimingFunction: {
         craft: 'cubic-bezier(0.22, 1, 0.36, 1)',

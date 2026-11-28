@@ -3,19 +3,20 @@
 @tailwind utilities;
 
 :root {
-  --bg-paper: #f7f4ee;
-  --bg-linen: #fdfbf7;
-  --bg-sand: #efe9df;
-  --text-ink: #1f1b16;
-  --text-secondary: #5e554a;
-  --text-muted: #7b7266;
-  --hairline: rgba(31, 27, 22, 0.09);
-  --accent-ember: #b44c2e;
+  --bg-canvas: #f9f9fb;
+  --bg-surface: #ffffff;
+  --bg-well: #f0f1f5;
+  --border-edge: #e2e4ec;
+  --text-ink: #111116;
+  --text-secondary: #555566;
+  --text-muted: #888899;
+  --accent: #e5484d;
+  --accent-hover: #cd2b31;
 }
 
 body {
   color: var(--text-ink);
-  background-color: var(--bg-paper);
+  background-color: var(--bg-canvas);
   min-height: 100vh;
 }
 

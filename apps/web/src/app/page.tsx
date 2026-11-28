@@ -1,182 +1,199 @@
-import React from 'react';
-import Link from 'next/link';
-import { ArrowRight, ShieldCheck, Layers, Receipt } from 'lucide-react';
+'use client';
 
-const LEDGER_ITEMS = [
-  {
-    sku: 'APX-014',
-    title: 'Galaxy Pro Max 256GB',
-    merchant: 'Apex Electronics',
-    stock: '95 units',
-    price: '₹89,999.00',
-  },
-  {
-    sku: 'STY-007',
-    title: 'Classic Fit Oxford Shirt',
-    merchant: 'StyleStudio Fashion',
-    stock: '280 units',
-    price: '₹1,899.00',
-  },
-  {
-    sku: 'APX-029',
-    title: 'SoundElite ANC Headphones',
-    merchant: 'Apex Electronics',
-    stock: '140 units',
-    price: '₹12,499.00',
-  },
-  {
-    sku: 'STY-019',
-    title: 'Cast Iron Skillet 10"',
-    merchant: 'StyleStudio Fashion',
-    stock: '140 units',
-    price: '₹2,499.00',
-  },
-];
+import React, { useEffect, useState } from 'react';
+import Link from 'next/link';
+import { ArrowRight, Store, Truck, ShieldCheck } from 'lucide-react';
+import { CategoryResponse, ProductListResponse, ProductResponse } from '@mercantix/contracts';
+import { apiClient } from '@/lib/api-client';
+import { ProductCard } from '@/components/buyer/ProductCard';
 
 export default function HomePage() {
-  return (
-    <div className="space-y-20 py-4 sm:py-8">
-      {/* Asymmetric Split Hero */}
-      <section className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-center">
-        <div className="lg:col-span-6 space-y-6">
-          <div className="flex items-center gap-2 text-[12px] font-mono text-ink-muted">
-            <span className="h-1.5 w-1.5 rounded-full bg-ember" />
-            <span>Verified Indian merchants · INR settlement</span>
-          </div>
+  const [products, setProducts] = useState<ProductResponse[]>([]);
+  const [categories, setCategories] = useState<CategoryResponse[]>([]);
+  const [loading, setLoading] = useState(true);
 
-          <h1 className="font-serif text-[44px] sm:text-[60px] leading-[1.03] tracking-[-0.025em] text-ink font-normal">
-            Goods from verified independent merchants
+  useEffect(() => {
+    Promise.all([
+      apiClient<ProductListResponse>('/products', { params: { limit: 8 } }).catch(() => null),
+      apiClient<CategoryResponse[]>('/categories').catch(() => []),
+    ]).then(([prodRes, cats]) => {
+      if (prodRes?.data) setProducts(prodRes.data);
+      if (Array.isArray(cats)) setCategories(cats);
+      setLoading(false);
+    });
+  }, []);
+
+  const spotlight = products[0];
+
+  return (
+    <div className="space-y-16 py-4 sm:py-8">
+      {/* Storefront Hero */}
+      <section className="grid grid-cols-1 lg:grid-cols-12 gap-10 items-center">
+        <div className="lg:col-span-7 space-y-6">
+          <h1 className="font-display text-[40px] sm:text-[56px] font-extrabold text-ink leading-[1.03] tracking-tight">
+            Goods worth owning, straight from independent stores.
           </h1>
 
-          <p className="text-[18px] leading-[28px] text-ink-secondary max-w-[34rem]">
-            Electronics, apparel, and everyday homeware sold directly by KYC-checked Indian stores with live stock reservation at checkout.
+          <p className="text-[16px] text-ink-secondary leading-6 max-w-lg">
+            Browse electronics, everyday apparel, footwear, and kitchen essentials from curated shops across India.
           </p>
 
-          <div className="flex flex-wrap items-center gap-3 pt-2">
+          <div className="flex flex-wrap items-center gap-3 pt-1">
             <Link
               href="/products"
-              className="h-11 px-5 rounded-lg bg-ember hover:bg-ember-hover text-linen text-[14px] font-medium inline-flex items-center gap-2 transition-colors duration-150 ease-craft"
+              className="inline-flex items-center gap-2 h-11 px-6 rounded-lg bg-accent hover:bg-accent-hover text-white text-[14px] font-medium transition-colors duration-150 ease-craft"
             >
-              <span>Browse catalog</span>
-              <ArrowRight className="h-4 w-4" strokeWidth={1.5} />
+              <span>Shop all products</span>
+              <ArrowRight className="h-4 w-4" strokeWidth={1.75} />
             </Link>
             <Link
               href="/vendor/apply"
-              className="h-11 px-5 rounded-lg bg-linen hover:bg-sand/70 text-ink border border-ink/[0.12] text-[14px] font-medium inline-flex items-center transition-colors duration-150 ease-craft"
+              className="inline-flex items-center gap-2 h-11 px-5 rounded-lg border border-edge bg-surface text-[14px] text-ink hover:border-ink/40 transition-colors duration-150 ease-craft"
             >
               Open a store
             </Link>
           </div>
         </div>
 
-        {/* Moment: Tactile Merchant Ledger Preview */}
-        <div className="lg:col-span-6">
-          <div className="bg-linen border border-ink/[0.1] rounded-2xl p-5 shadow-[0_8px_24px_rgba(31,27,22,0.05)]">
-            <div className="flex items-center justify-between pb-4 border-b border-ink/[0.08]">
-              <div>
-                <p className="text-[13px] font-medium text-ink">Live marketplace ledger</p>
-                <p className="text-[12px] text-ink-muted">Active inventory across verified stores</p>
+        {/* Spotlight real product card */}
+        <div className="lg:col-span-5">
+          {spotlight ? (
+            <Link
+              href={`/products/${spotlight.slug}`}
+              className="group block bg-surface border border-edge rounded-2xl p-4 hover:border-ink/30 transition-colors duration-200 ease-craft"
+            >
+              <div className="aspect-[4/3] w-full bg-well rounded-xl overflow-hidden flex items-center justify-center">
+                {spotlight.images && spotlight.images.length > 0 ? (
+                  <img
+                    src={spotlight.images[0].storageKey}
+                    alt={spotlight.images[0].altText || spotlight.name}
+                    className="w-full h-full object-cover group-hover:scale-[1.03] transition-transform duration-300 ease-craft"
+                  />
+                ) : (
+                  <span className="text-[13px] font-mono text-ink-muted">Featured item</span>
+                )}
               </div>
-              <span className="font-mono text-[12px] text-ink-muted tabular-nums">
-                11 listings
-              </span>
+              <div className="pt-4 flex items-end justify-between gap-4">
+                <div className="min-w-0">
+                  <p className="text-[12px] text-ink-muted">{spotlight.vendorName || spotlight.categoryName}</p>
+                  <h2 className="font-display text-[19px] font-bold text-ink truncate group-hover:text-accent transition-colors">
+                    {spotlight.name}
+                  </h2>
+                </div>
+                <span className="font-mono text-[16px] font-medium text-ink tabular-nums flex-shrink-0">
+                  ₹{Number(spotlight.price).toLocaleString('en-IN', { minimumFractionDigits: 2 })}
+                </span>
+              </div>
+            </Link>
+          ) : (
+            <div className="bg-surface border border-edge rounded-2xl p-6 aspect-[4/3] flex flex-col justify-between">
+              <div className="flex-1 bg-well rounded-xl animate-pulse" />
+              <div className="pt-4 h-6 w-2/3 bg-well rounded animate-pulse" />
             </div>
-
-            <div className="divide-y divide-ink/[0.07]">
-              {LEDGER_ITEMS.map((item) => (
-                <Link
-                  key={item.sku}
-                  href={`/products?search=${encodeURIComponent(item.title.split(' ')[0])}`}
-                  className="py-3.5 px-2 -mx-2 rounded-lg flex items-center justify-between gap-4 hover:bg-sand/50 transition-colors duration-150 ease-craft"
-                >
-                  <div className="min-w-0">
-                    <div className="flex items-center gap-2">
-                      <span className="font-mono text-[11px] text-ink-muted">{item.sku}</span>
-                      <span className="text-[14px] font-medium text-ink truncate">
-                        {item.title}
-                      </span>
-                    </div>
-                    <p className="text-[12px] text-ink-muted mt-0.5">{item.merchant}</p>
-                  </div>
-
-                  <div className="text-right flex-shrink-0">
-                    <p className="font-mono text-[14px] font-medium text-ink tabular-nums">
-                      {item.price}
-                    </p>
-                    <p className="font-mono text-[11px] text-ink-muted tabular-nums">
-                      {item.stock}
-                    </p>
-                  </div>
-                </Link>
-              ))}
-            </div>
-
-            <div className="pt-4 mt-1 border-t border-ink/[0.08] flex items-center justify-between text-[12px] text-ink-muted">
-              <span>Optimistic stock lock on checkout</span>
-              <Link
-                href="/products"
-                className="text-ember hover:text-ember-hover font-medium inline-flex items-center gap-1 transition-colors duration-150 ease-craft"
-              >
-                <span>View full catalog</span>
-                <ArrowRight className="h-3.5 w-3.5" strokeWidth={1.5} />
-              </Link>
-            </div>
-          </div>
+          )}
         </div>
       </section>
 
-      {/* Hairline-divided Operational Guarantees */}
-      <section className="border-y border-ink/[0.09] py-10 grid grid-cols-1 md:grid-cols-3 gap-8 md:divide-x md:divide-ink/[0.08]">
-        <div className="space-y-2 md:pr-6">
-          <div className="flex items-center gap-2 text-ink-secondary">
-            <ShieldCheck className="h-4 w-4" strokeWidth={1.5} />
-            <h2 className="text-[15px] font-medium text-ink">KYC-verified sellers</h2>
-          </div>
-          <p className="text-[14px] leading-5 text-ink-secondary">
-            Every merchant submits business registration and payout bank verification before publishing items to the catalog.
-          </p>
-        </div>
-
-        <div className="space-y-2 md:px-6">
-          <div className="flex items-center gap-2 text-ink-secondary">
-            <Layers className="h-4 w-4" strokeWidth={1.5} />
-            <h2 className="text-[15px] font-medium text-ink">Reserved inventory</h2>
-          </div>
-          <p className="text-[14px] leading-5 text-ink-secondary">
-            Stock is locked inside a database transaction the moment checkout begins, preventing overselling during high demand.
-          </p>
-        </div>
-
-        <div className="space-y-2 md:pl-6">
-          <div className="flex items-center gap-2 text-ink-secondary">
-            <Receipt className="h-4 w-4" strokeWidth={1.5} />
-            <h2 className="text-[15px] font-medium text-ink">Idempotent INR checkout</h2>
-          </div>
-          <p className="text-[14px] leading-5 text-ink-secondary">
-            Client idempotency keys ensure a dropped connection or retry never creates a duplicate order or double charge.
-          </p>
-        </div>
-      </section>
-
-      {/* Quiet Editorial Closing Band */}
-      <section className="bg-linen border border-ink/[0.09] rounded-2xl p-8 sm:p-10 flex flex-col md:flex-row items-start md:items-center justify-between gap-6">
-        <div className="space-y-1.5 max-w-xl">
-          <h2 className="font-serif text-[28px] sm:text-[34px] leading-tight text-ink font-normal">
-            Browse the current catalog or list your own inventory
-          </h2>
-          <p className="text-[14px] text-ink-secondary">
-            Electronics, apparel, footwear, and kitchenware from verified domestic stores.
-          </p>
-        </div>
-
-        <div className="flex items-center gap-3 flex-shrink-0">
+      {/* Category Pills */}
+      {categories.length > 0 && (
+        <section className="flex items-center gap-2 overflow-x-auto pb-1">
           <Link
             href="/products"
-            className="h-10 px-5 rounded-lg bg-ink hover:bg-ink/90 text-linen text-[14px] font-medium inline-flex items-center gap-2 transition-colors duration-150 ease-craft"
+            className="px-4 py-2 rounded-full bg-ink text-surface text-[13px] font-medium flex-shrink-0"
           >
-            <span>All products</span>
-            <ArrowRight className="h-4 w-4" strokeWidth={1.5} />
+            All items
           </Link>
+          {categories.map((cat) => (
+            <Link
+              key={cat.id}
+              href={`/products?categoryId=${cat.id}`}
+              className="px-4 py-2 rounded-full bg-surface border border-edge text-ink-secondary hover:text-ink hover:border-ink/40 text-[13px] font-medium flex-shrink-0 transition-colors"
+            >
+              {cat.name}
+            </Link>
+          ))}
+        </section>
+      )}
+
+      {/* Featured Products Grid */}
+      <section className="space-y-6">
+        <div className="flex items-end justify-between gap-4">
+          <div>
+            <h2 className="font-display text-[26px] sm:text-[30px] font-bold text-ink tracking-tight">
+              Featured arrivals
+            </h2>
+            <p className="text-[14px] text-ink-secondary mt-0.5">
+              Freshly listed across our partner stores
+            </p>
+          </div>
+          <Link
+            href="/products"
+            className="text-[13px] font-medium text-accent hover:text-accent-hover inline-flex items-center gap-1 flex-shrink-0 transition-colors"
+          >
+            <span>View catalog</span>
+            <ArrowRight className="h-3.5 w-3.5" strokeWidth={1.75} />
+          </Link>
+        </div>
+
+        {loading ? (
+          <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-5">
+            {Array.from({ length: 4 }).map((_, i) => (
+              <div key={i} className="bg-surface border border-edge rounded-xl p-3.5 space-y-3">
+                <div className="aspect-square bg-well rounded-lg animate-pulse" />
+                <div className="h-4 w-3/4 bg-well rounded animate-pulse" />
+                <div className="h-4 w-1/3 bg-well rounded animate-pulse" />
+              </div>
+            ))}
+          </div>
+        ) : products.length > 0 ? (
+          <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-5">
+            {products.map((product) => (
+              <ProductCard key={product.id} product={product} />
+            ))}
+          </div>
+        ) : (
+          <div className="bg-surface border border-edge rounded-2xl p-10 text-center space-y-3">
+            <p className="text-[15px] font-medium text-ink">No products in the catalog yet</p>
+            <Link
+              href="/vendor/products"
+              className="inline-flex items-center gap-2 text-[13px] font-medium text-accent hover:underline"
+            >
+              Add your first product
+            </Link>
+          </div>
+        )}
+      </section>
+
+      {/* Shopper Reassurance Strip */}
+      <section className="border-t border-edge pt-10 grid grid-cols-1 md:grid-cols-3 gap-8">
+        <div className="flex items-start gap-3">
+          <Store className="h-5 w-5 text-ink-secondary flex-shrink-0 mt-0.5" strokeWidth={1.5} />
+          <div>
+            <h3 className="text-[14px] font-semibold text-ink">Independent sellers</h3>
+            <p className="text-[13px] text-ink-secondary mt-1">
+              Shop directly from verified Indian brands and local storefronts.
+            </p>
+          </div>
+        </div>
+
+        <div className="flex items-start gap-3">
+          <Truck className="h-5 w-5 text-ink-secondary flex-shrink-0 mt-0.5" strokeWidth={1.5} />
+          <div>
+            <h3 className="text-[14px] font-semibold text-ink">Pan-India shipping</h3>
+            <p className="text-[13px] text-ink-secondary mt-1">
+              Tracked dispatch straight from each merchant to your doorstep.
+            </p>
+          </div>
+        </div>
+
+        <div className="flex items-start gap-3">
+          <ShieldCheck className="h-5 w-5 text-ink-secondary flex-shrink-0 mt-0.5" strokeWidth={1.5} />
+          <div>
+            <h3 className="text-[14px] font-semibold text-ink">Safe INR checkout</h3>
+            <p className="text-[13px] text-ink-secondary mt-1">
+              Pay with UPI, cards, or netbanking with instant order confirmation.
+            </p>
+          </div>
         </div>
       </section>
     </div>

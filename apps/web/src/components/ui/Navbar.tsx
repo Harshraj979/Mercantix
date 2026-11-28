@@ -20,14 +20,16 @@ export function Navbar() {
   };
 
   return (
-    <header className="sticky top-0 z-50 bg-paper/95 backdrop-blur-sm border-b border-ink/[0.08]">
+    <header className="sticky top-0 z-50 bg-canvas/90 backdrop-blur-sm border-b border-edge">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="flex items-center justify-between h-16 gap-6">
-          <Link href="/" className="flex items-center gap-2.5 flex-shrink-0 group">
-            <span className="h-5 w-5 rounded-[4px] bg-ink flex items-center justify-center">
-              <span className="h-2 w-2 rounded-[2px] bg-ember" />
+          <Link href="/" className="flex items-center gap-2.5 flex-shrink-0">
+            <span className="h-7 w-7 rounded-lg bg-accent flex items-center justify-center">
+              <span className="font-display text-[13px] font-extrabold text-white tracking-tighter">
+                M
+              </span>
             </span>
-            <span className="text-[17px] font-medium tracking-tight text-ink">
+            <span className="font-display text-[19px] font-bold tracking-tight text-ink">
               Mercantix
             </span>
           </Link>
@@ -42,9 +44,9 @@ export function Navbar() {
                 type="text"
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
-                placeholder="Search"
-                aria-label="Search catalog"
-                className="w-full h-9 pl-9 pr-3 bg-linen border border-ink/[0.1] rounded-lg text-[14px] text-ink placeholder:text-ink-muted focus:outline-none focus:border-ink/30 transition-colors duration-150 ease-craft"
+                placeholder="Search products"
+                aria-label="Search products"
+                className="w-full h-9 pl-9 pr-3 bg-surface border border-edge text-[13px] text-ink placeholder:text-ink-muted rounded-lg focus:outline-none focus:border-ink transition-colors duration-150 ease-craft"
               />
             </div>
           </form>
@@ -54,7 +56,7 @@ export function Navbar() {
               href="/products"
               className="text-ink-secondary hover:text-ink transition-colors duration-150 ease-craft"
             >
-              Catalog
+              Shop
             </Link>
             <Link
               href="/vendor/dashboard"
@@ -66,28 +68,26 @@ export function Navbar() {
             <Link
               href="/cart"
               className="flex items-center gap-1.5 text-ink-secondary hover:text-ink transition-colors duration-150 ease-craft"
-              aria-label="Shopping bag"
+              aria-label="Cart"
             >
               <ShoppingBag className="h-4 w-4" strokeWidth={1.5} />
-              <span className="font-mono text-[12px] tabular-nums text-ink-muted">
-                {itemCount}
-              </span>
+              <span className="font-mono text-[12px] tabular-nums text-ink-muted">{itemCount}</span>
             </Link>
 
             {isAuthenticated ? (
-              <div className="flex items-center gap-4 pl-2 border-l border-ink/[0.08]">
-                <span className="text-[13px] text-ink-muted hidden lg:inline truncate max-w-[160px]">
+              <div className="flex items-center gap-4 pl-4 border-l border-edge">
+                <span className="text-[12px] text-ink-muted hidden lg:inline truncate max-w-[140px]">
                   {user?.email}
                 </span>
                 <button
                   onClick={logout}
-                  className="text-[13px] text-ink-secondary hover:text-ember transition-colors duration-150 ease-craft"
+                  className="text-[13px] text-ink-secondary hover:text-accent transition-colors duration-150 ease-craft"
                 >
                   Log out
                 </button>
               </div>
             ) : (
-              <div className="flex items-center gap-4 pl-2 border-l border-ink/[0.08]">
+              <div className="flex items-center gap-3 pl-4 border-l border-edge">
                 <Link
                   href="/login"
                   className="text-ink-secondary hover:text-ink transition-colors duration-150 ease-craft"
@@ -96,9 +96,9 @@ export function Navbar() {
                 </Link>
                 <Link
                   href="/register"
-                  className="h-9 px-4 rounded-lg bg-ink text-linen text-[13px] font-medium inline-flex items-center hover:bg-ink/90 transition-colors duration-150 ease-craft"
+                  className="h-9 px-4 rounded-lg bg-ink text-surface text-[13px] font-medium inline-flex items-center hover:bg-ink/90 transition-colors duration-150 ease-craft"
                 >
-                  Open account
+                  Sign up
                 </Link>
               </div>
             )}
