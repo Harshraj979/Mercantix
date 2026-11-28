@@ -73,17 +73,17 @@ export default function CartPage() {
 
   if (!accessToken) {
     return (
-      <div className="text-center py-20 bg-white border border-slate-200 rounded-3xl p-8 max-w-md mx-auto space-y-4">
-        <ShoppingBag className="h-12 w-12 text-slate-300 mx-auto" />
-        <h2 className="text-xl font-bold text-slate-900">Your Cart is Waiting</h2>
-        <p className="text-sm text-slate-500">
-          Sign in to view your items, sync across devices, and checkout with coupons.
+      <div className="text-center py-16 bg-surface border border-edge rounded-2xl p-8 max-w-md mx-auto space-y-4">
+        <ShoppingBag className="h-10 w-10 text-ink-muted mx-auto" strokeWidth={1.5} />
+        <h2 className="font-display text-[22px] font-bold text-ink">Your bag is waiting</h2>
+        <p className="text-[13px] text-ink-secondary">
+          Sign in to view your saved items and check out.
         </p>
         <Link
           href="/login"
-          className="inline-block bg-blue-600 hover:bg-blue-700 text-white font-semibold px-6 py-2.5 rounded-xl transition"
+          className="inline-flex items-center justify-center h-10 bg-accent hover:bg-accent-hover text-white text-[13px] font-medium px-6 rounded-lg transition-colors"
         >
-          Sign In
+          Sign in
         </Link>
       </div>
     );
@@ -91,26 +91,26 @@ export default function CartPage() {
 
   if (isLoading && !cart) {
     return (
-      <div className="flex flex-col items-center justify-center py-24 gap-3 text-slate-500">
-        <Loader2 className="h-8 w-8 animate-spin text-blue-600" />
-        <p className="text-sm font-medium">Retrieving shopping cart...</p>
+      <div className="flex flex-col items-center justify-center py-24 gap-3 text-ink-secondary">
+        <Loader2 className="h-7 w-7 animate-spin text-accent" />
+        <p className="text-[13px]">Loading your bag</p>
       </div>
     );
   }
 
   if (!cart || cart.items.length === 0) {
     return (
-      <div className="text-center py-20 bg-white border border-slate-200 rounded-3xl p-8 max-w-md mx-auto space-y-4">
-        <ShoppingBag className="h-12 w-12 text-slate-300 mx-auto" />
-        <h2 className="text-xl font-bold text-slate-900">Your Cart is Empty</h2>
-        <p className="text-sm text-slate-500">
-          Explore our marketplace to discover verified seller items!
+      <div className="text-center py-16 bg-surface border border-edge rounded-2xl p-8 max-w-md mx-auto space-y-4">
+        <ShoppingBag className="h-10 w-10 text-ink-muted mx-auto" strokeWidth={1.5} />
+        <h2 className="font-display text-[22px] font-bold text-ink">Your bag is empty</h2>
+        <p className="text-[13px] text-ink-secondary">
+          Browse the catalog to find something you like.
         </p>
         <Link
           href="/products"
-          className="inline-block bg-blue-600 hover:bg-blue-700 text-white font-semibold px-6 py-2.5 rounded-xl transition"
+          className="inline-flex items-center justify-center h-10 bg-accent hover:bg-accent-hover text-white text-[13px] font-medium px-6 rounded-lg transition-colors"
         >
-          Continue Shopping
+          Shop catalog
         </Link>
       </div>
     );
@@ -124,20 +124,19 @@ export default function CartPage() {
 
   return (
     <div className="space-y-8">
-      <h1 className="text-3xl font-black text-slate-900 tracking-tight">
-        Shopping Cart ({cart.items.length} item{cart.items.length > 1 ? 's' : ''})
+      <h1 className="font-display text-[30px] font-bold text-ink tracking-tight">
+        Shopping bag ({cart.items.length} item{cart.items.length > 1 ? 's' : ''})
       </h1>
 
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-8 items-start">
-        {/* Cart Items List */}
-        <div className="lg:col-span-2 bg-white rounded-3xl border border-slate-200 p-6 shadow-sm divide-y divide-slate-100">
+        <div className="lg:col-span-2 bg-surface rounded-2xl border border-edge p-6 divide-y divide-edge">
           {cart.items.map((item) => (
             <div
               key={item.id}
               className="py-5 first:pt-0 last:pb-0 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4"
             >
               <div className="flex items-center gap-4">
-                <div className="h-20 w-20 bg-slate-100 rounded-xl overflow-hidden flex-shrink-0 flex items-center justify-center border border-slate-100">
+                <div className="h-20 w-20 bg-well rounded-xl overflow-hidden flex-shrink-0 flex items-center justify-center">
                   {item.productImage ? (
                     <img
                       src={item.productImage}
@@ -145,44 +144,43 @@ export default function CartPage() {
                       className="h-full w-full object-cover"
                     />
                   ) : (
-                    <span className="text-xs text-slate-400">No Image</span>
+                    <span className="text-[11px] font-mono text-ink-muted">No image</span>
                   )}
                 </div>
                 <div>
                   <Link
                     href={`/products/${item.productSlug}`}
-                    className="font-bold text-slate-900 hover:text-blue-600 transition line-clamp-1"
+                    className="font-medium text-[15px] text-ink hover:text-accent transition-colors line-clamp-1"
                   >
                     {item.productName}
                   </Link>
-                  <p className="text-xs text-slate-400 mt-0.5">
-                    Sold by {item.vendorName || 'Verified Merchant'}
+                  <p className="text-[12px] text-ink-muted mt-0.5">
+                    {item.vendorName || 'Partner store'}
                   </p>
-                  <p className="text-sm font-semibold text-slate-800 mt-2">
+                  <p className="font-mono text-[14px] font-medium text-ink tabular-nums mt-2">
                     ₹{Number(item.productPrice).toLocaleString('en-IN', { minimumFractionDigits: 2 })}
                   </p>
                 </div>
               </div>
 
-              {/* Quantity Controls & Remove */}
-              <div className="flex items-center gap-4 self-end sm:self-center">
-                <div className="flex items-center border border-slate-200 rounded-lg">
+              <div className="flex items-center gap-3 self-end sm:self-center">
+                <div className="flex items-center border border-edge rounded-lg bg-canvas">
                   <button
                     onClick={() =>
                       updateQuantity(accessToken, item.productId, item.quantity - 1)
                     }
-                    className="px-2.5 py-1 text-slate-600 hover:bg-slate-100"
+                    className="px-2.5 py-1 text-ink-secondary hover:bg-well"
                   >
                     -
                   </button>
-                  <span className="px-3 py-1 text-sm font-bold text-slate-900">
+                  <span className="px-3 py-1 font-mono text-[13px] font-medium text-ink tabular-nums">
                     {item.quantity}
                   </span>
                   <button
                     onClick={() =>
                       updateQuantity(accessToken, item.productId, item.quantity + 1)
                     }
-                    className="px-2.5 py-1 text-slate-600 hover:bg-slate-100"
+                    className="px-2.5 py-1 text-ink-secondary hover:bg-well"
                   >
                     +
                   </button>
@@ -190,92 +188,89 @@ export default function CartPage() {
 
                 <button
                   onClick={() => removeItem(accessToken, item.productId)}
-                  className="p-2 text-slate-400 hover:text-red-600 transition"
-                  aria-label="Remove Item"
+                  className="p-2 text-ink-muted hover:text-danger transition-colors"
+                  aria-label="Remove item"
                 >
-                  <Trash2 className="h-4 w-4" />
+                  <Trash2 className="h-4 w-4" strokeWidth={1.5} />
                 </button>
               </div>
             </div>
           ))}
         </div>
 
-        {/* Order Summary & Coupon Card */}
-        <div className="bg-white rounded-3xl border border-slate-200 p-6 shadow-sm space-y-6">
-          <h2 className="text-lg font-bold text-slate-900">Order Summary</h2>
+        <div className="bg-surface rounded-2xl border border-edge p-6 space-y-6">
+          <h2 className="font-display text-[18px] font-bold text-ink">Order summary</h2>
 
-          {/* Coupon Input Form */}
           <form onSubmit={handleApplyCoupon} className="space-y-2">
-            <label className="text-xs font-semibold text-slate-600 flex items-center gap-1">
-              <Tag className="h-3.5 w-3.5 text-blue-600" /> Promotional Coupon
+            <label className="text-[12px] font-medium text-ink-secondary flex items-center gap-1.5">
+              <Tag className="h-3.5 w-3.5 text-ink-muted" strokeWidth={1.5} /> Promo code
             </label>
             <div className="flex gap-2">
               <input
                 type="text"
-                placeholder="e.g. SUMMER20"
+                placeholder="SUMMER20"
                 value={couponCode}
                 onChange={(e) => setCouponCode(e.target.value.toUpperCase())}
-                className="flex-1 uppercase text-sm px-3 py-2 border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+                className="flex-1 uppercase text-[13px] font-mono px-3 h-9 bg-canvas border border-edge rounded-lg focus:outline-none focus:border-ink"
               />
               <button
                 type="submit"
                 disabled={isValidatingCoupon}
-                className="bg-slate-900 hover:bg-slate-800 text-white text-xs font-semibold px-4 py-2 rounded-lg transition"
+                className="bg-ink hover:bg-ink/90 text-surface text-[12px] font-medium px-4 h-9 rounded-lg transition-colors"
               >
                 Apply
               </button>
             </div>
 
             {couponResult && (
-              <div className="flex items-center gap-1.5 text-xs text-emerald-700 bg-emerald-50 border border-emerald-200 p-2 rounded-lg">
-                <CheckCircle className="h-4 w-4 flex-shrink-0 text-emerald-600" />
+              <div className="flex items-center gap-1.5 text-[12px] text-ok bg-ok/10 border border-ok/20 p-2 rounded-lg">
+                <CheckCircle className="h-4 w-4 flex-shrink-0" strokeWidth={1.5} />
                 <span>{couponResult.message}</span>
               </div>
             )}
 
             {couponError && (
-              <div className="flex items-center gap-1.5 text-xs text-red-700 bg-red-50 border border-red-200 p-2 rounded-lg">
-                <AlertCircle className="h-4 w-4 flex-shrink-0 text-red-600" />
+              <div className="flex items-center gap-1.5 text-[12px] text-danger bg-danger/10 border border-danger/20 p-2 rounded-lg">
+                <AlertCircle className="h-4 w-4 flex-shrink-0" strokeWidth={1.5} />
                 <span>{couponError}</span>
               </div>
             )}
           </form>
 
-          {/* Price Breakdown */}
-          <div className="space-y-2.5 pt-4 border-t border-slate-100 text-sm">
-            <div className="flex justify-between text-slate-600">
+          <div className="space-y-2.5 pt-4 border-t border-edge text-[13px]">
+            <div className="flex justify-between text-ink-secondary">
               <span>Subtotal</span>
-              <span>₹{subtotal.toLocaleString('en-IN', { minimumFractionDigits: 2 })}</span>
+              <span className="font-mono tabular-nums">₹{subtotal.toLocaleString('en-IN', { minimumFractionDigits: 2 })}</span>
             </div>
 
             {discountAmount > 0 && (
-              <div className="flex justify-between text-emerald-600 font-medium">
-                <span>Coupon Discount</span>
-                <span>-₹{discountAmount.toLocaleString('en-IN', { minimumFractionDigits: 2 })}</span>
+              <div className="flex justify-between text-ok font-medium">
+                <span>Discount</span>
+                <span className="font-mono tabular-nums">-₹{discountAmount.toLocaleString('en-IN', { minimumFractionDigits: 2 })}</span>
               </div>
             )}
 
-            <div className="flex justify-between text-slate-600">
-              <span>Estimated Tax (18% GST)</span>
-              <span>₹{tax.toLocaleString('en-IN', { minimumFractionDigits: 2 })}</span>
+            <div className="flex justify-between text-ink-secondary">
+              <span>Estimated GST (18%)</span>
+              <span className="font-mono tabular-nums">₹{tax.toLocaleString('en-IN', { minimumFractionDigits: 2 })}</span>
             </div>
 
-            <div className="flex justify-between text-slate-600">
+            <div className="flex justify-between text-ink-secondary">
               <span>Shipping</span>
-              <span className="text-emerald-600 font-semibold">FREE</span>
+              <span className="text-ok font-medium">Free</span>
             </div>
 
-            <div className="flex justify-between text-base font-black text-slate-900 pt-3 border-t border-slate-100">
-              <span>Total Amount</span>
-              <span>₹{finalTotal.toLocaleString('en-IN', { minimumFractionDigits: 2 })}</span>
+            <div className="flex justify-between text-[15px] font-semibold text-ink pt-3 border-t border-edge">
+              <span>Total</span>
+              <span className="font-mono tabular-nums">₹{finalTotal.toLocaleString('en-IN', { minimumFractionDigits: 2 })}</span>
             </div>
           </div>
 
           <Link
             href={`/checkout${couponResult ? `?coupon=${couponResult.code}` : ''}`}
-            className="w-full py-3.5 px-4 bg-blue-600 hover:bg-blue-700 text-white font-bold rounded-xl flex items-center justify-center gap-2 shadow transition"
+            className="w-full h-11 px-4 bg-accent hover:bg-accent-hover text-white text-[14px] font-medium rounded-lg flex items-center justify-center gap-2 transition-colors"
           >
-            Proceed to Checkout <ArrowRight className="h-4 w-4" />
+            Checkout <ArrowRight className="h-4 w-4" strokeWidth={1.75} />
           </Link>
         </div>
       </div>

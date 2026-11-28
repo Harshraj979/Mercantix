@@ -96,38 +96,38 @@ function ProductsCatalog() {
     <div className="space-y-8">
       <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-2">
         <div>
-          <h1 className="text-3xl font-black text-slate-900 tracking-tight">Product Catalog</h1>
-          <p className="text-slate-600 mt-1">
-            Explore authentic items from verified sellers across India.
+          <h1 className="font-display text-[30px] font-bold text-ink tracking-tight">Catalog</h1>
+          <p className="text-[14px] text-ink-secondary mt-0.5">
+            Browse items from independent stores
           </p>
         </div>
         {!isLoading && (
-          <p className="text-xs font-medium text-slate-500">{total} products found</p>
+          <p className="font-mono text-[12px] text-ink-muted">{total} items</p>
         )}
       </div>
 
-      {/* Search & Filter Bar */}
+      {/* Filter Bar */}
       <form
         onSubmit={handleFilterSubmit}
-        className="bg-white border border-slate-200 rounded-2xl p-4 shadow-sm grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-6 gap-3 items-center"
+        className="bg-surface border border-edge rounded-xl p-3.5 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-6 gap-2.5 items-center"
       >
         <div className="relative lg:col-span-2">
-          <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-slate-400" />
+          <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-ink-muted" strokeWidth={1.5} />
           <input
             type="text"
             value={searchInput}
             onChange={(e) => setSearchInput(e.target.value)}
-            placeholder="Search products or tags..."
-            className="w-full pl-9 pr-3 py-2 text-sm rounded-xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-blue-600"
+            placeholder="Search products"
+            className="w-full h-9 pl-9 pr-3 text-[13px] bg-canvas rounded-lg border border-edge text-ink placeholder:text-ink-muted focus:outline-none focus:border-ink"
           />
         </div>
 
         <select
           value={categoryId}
           onChange={(e) => updateParams({ categoryId: e.target.value })}
-          className="px-3 py-2 text-sm rounded-xl border border-slate-200 bg-white focus:outline-none focus:ring-2 focus:ring-blue-600"
+          className="h-9 px-3 text-[13px] rounded-lg border border-edge bg-canvas text-ink focus:outline-none focus:border-ink"
         >
-          <option value="">All Categories</option>
+          <option value="">All categories</option>
           {categories.map((cat) => (
             <option key={cat.id} value={cat.id}>
               {cat.name}
@@ -142,7 +142,7 @@ function ProductsCatalog() {
             value={minPriceInput}
             onChange={(e) => setMinPriceInput(e.target.value)}
             placeholder="Min ₹"
-            className="w-full px-3 py-2 text-sm rounded-xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-blue-600"
+            className="w-full h-9 px-3 text-[13px] bg-canvas rounded-lg border border-edge text-ink placeholder:text-ink-muted focus:outline-none focus:border-ink"
           />
           <input
             type="number"
@@ -150,24 +150,24 @@ function ProductsCatalog() {
             value={maxPriceInput}
             onChange={(e) => setMaxPriceInput(e.target.value)}
             placeholder="Max ₹"
-            className="w-full px-3 py-2 text-sm rounded-xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-blue-600"
+            className="w-full h-9 px-3 text-[13px] bg-canvas rounded-lg border border-edge text-ink placeholder:text-ink-muted focus:outline-none focus:border-ink"
           />
         </div>
 
         <select
           value={sort}
           onChange={(e) => updateParams({ sort: e.target.value })}
-          className="px-3 py-2 text-sm rounded-xl border border-slate-200 bg-white focus:outline-none focus:ring-2 focus:ring-blue-600"
+          className="h-9 px-3 text-[13px] rounded-lg border border-edge bg-canvas text-ink focus:outline-none focus:border-ink"
         >
           <option value="newest">Newest</option>
-          <option value="price_asc">Price: Low to High</option>
-          <option value="price_desc">Price: High to Low</option>
+          <option value="price_asc">Price: Low to high</option>
+          <option value="price_desc">Price: High to low</option>
         </select>
 
         <div className="flex items-center gap-2">
           <button
             type="submit"
-            className="flex-1 px-4 py-2 bg-blue-600 hover:bg-blue-700 text-white text-sm font-semibold rounded-xl transition"
+            className="flex-1 h-9 px-4 bg-ink hover:bg-ink/90 text-surface text-[13px] font-medium rounded-lg transition-colors"
           >
             Apply
           </button>
@@ -175,35 +175,35 @@ function ProductsCatalog() {
             <button
               type="button"
               onClick={() => router.push('/products')}
-              className="p-2 text-slate-500 hover:text-slate-700 border border-slate-200 rounded-xl"
+              className="h-9 w-9 flex items-center justify-center text-ink-secondary hover:text-ink border border-edge rounded-lg"
               title="Clear filters"
             >
-              <X className="h-4 w-4" />
+              <X className="h-4 w-4" strokeWidth={1.5} />
             </button>
           )}
         </div>
       </form>
 
       {isLoading ? (
-        <div className="flex flex-col items-center justify-center py-20 gap-3 text-slate-500">
-          <Loader2 className="h-8 w-8 animate-spin text-blue-600" />
-          <p className="text-sm font-medium">Loading catalog...</p>
+        <div className="flex flex-col items-center justify-center py-20 gap-3 text-ink-secondary">
+          <Loader2 className="h-7 w-7 animate-spin text-accent" />
+          <p className="text-[13px]">Loading products</p>
         </div>
       ) : error ? (
-        <div className="bg-red-50 border border-red-200 rounded-xl p-6 text-red-700 flex items-center gap-3">
-          <AlertCircle className="h-5 w-5 flex-shrink-0" />
-          <p className="text-sm">{error}</p>
+        <div className="bg-danger/10 border border-danger/20 rounded-xl p-5 text-danger flex items-center gap-3">
+          <AlertCircle className="h-5 w-5 flex-shrink-0" strokeWidth={1.5} />
+          <p className="text-[13px]">{error}</p>
         </div>
       ) : products.length === 0 ? (
-        <div className="text-center py-16 bg-white border border-slate-200 rounded-2xl p-8">
-          <p className="text-slate-600 font-medium">No products match your filters.</p>
-          <p className="text-sm text-slate-400 mt-1">
-            {hasFilters ? 'Try clearing or adjusting your search filters.' : 'Check back later!'}
+        <div className="text-center py-16 bg-surface border border-edge rounded-2xl p-8">
+          <p className="text-ink font-medium">No products match your filters</p>
+          <p className="text-[13px] text-ink-muted mt-1">
+            {hasFilters ? 'Try clearing or adjusting your filters.' : 'Check back soon.'}
           </p>
         </div>
       ) : (
         <>
-          <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-6">
+          <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-5">
             {products.map((product) => (
               <ProductCard key={product.id} product={product} />
             ))}
@@ -214,17 +214,17 @@ function ProductsCatalog() {
               <button
                 disabled={page <= 1}
                 onClick={() => updateParams({ page: String(page - 1) })}
-                className="px-4 py-2 text-sm font-medium rounded-xl border border-slate-200 disabled:opacity-40 hover:bg-slate-50"
+                className="px-4 h-9 text-[13px] font-medium rounded-lg border border-edge bg-surface disabled:opacity-40 hover:border-ink/40"
               >
                 Previous
               </button>
-              <span className="text-sm text-slate-600">
-                Page {page} of {totalPages}
+              <span className="font-mono text-[12px] text-ink-secondary">
+                {page} / {totalPages}
               </span>
               <button
                 disabled={page >= totalPages}
                 onClick={() => updateParams({ page: String(page + 1) })}
-                className="px-4 py-2 text-sm font-medium rounded-xl border border-slate-200 disabled:opacity-40 hover:bg-slate-50"
+                className="px-4 h-9 text-[13px] font-medium rounded-lg border border-edge bg-surface disabled:opacity-40 hover:border-ink/40"
               >
                 Next
               </button>
@@ -240,9 +240,9 @@ export default function ProductsPage() {
   return (
     <Suspense
       fallback={
-        <div className="flex flex-col items-center justify-center py-20 gap-3 text-slate-500">
-          <Loader2 className="h-8 w-8 animate-spin text-blue-600" />
-          <p className="text-sm font-medium">Loading catalog...</p>
+        <div className="flex flex-col items-center justify-center py-20 gap-3 text-ink-secondary">
+          <Loader2 className="h-7 w-7 animate-spin text-accent" />
+          <p className="text-[13px]">Loading products</p>
         </div>
       }
     >

@@ -53,7 +53,7 @@ export default function VendorDashboardPage() {
   if (loading) {
     return (
       <div className="flex items-center justify-center p-16">
-        <Loader2 className="h-6 w-6 animate-spin text-blue-600" />
+        <Loader2 className="h-6 w-6 animate-spin text-accent" />
       </div>
     );
   }
@@ -79,24 +79,24 @@ export default function VendorDashboardPage() {
       {/* Top Banner / Welcome */}
       <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
         <div>
-          <h1 className="text-2xl font-black text-slate-900 tracking-tight">
+          <h1 className="text-2xl font-display font-bold text-ink tracking-tight">
             Welcome back, {vendor?.storeName || 'Merchant'}
           </h1>
-          <p className="text-sm text-slate-500 mt-1">
+          <p className="text-sm text-ink-muted mt-1">
             Store performance metrics, catalog overview, and pending shipments.
           </p>
         </div>
         <div className="flex items-center gap-3">
           <Link
             href="/vendor/products"
-            className="px-4 py-2.5 bg-blue-600 hover:bg-blue-700 text-white font-bold rounded-xl text-xs flex items-center gap-2 shadow-sm transition"
+            className="px-4 py-2.5 bg-accent hover:bg-accent-hover text-white font-bold rounded-xl text-xs flex items-center gap-2  transition"
           >
             <Plus className="h-4 w-4" />
             <span>Add New Product</span>
           </Link>
           <Link
             href="/vendor/orders"
-            className="px-4 py-2.5 bg-slate-900 hover:bg-slate-800 text-white font-bold rounded-xl text-xs flex items-center gap-2 shadow-sm transition"
+            className="px-4 py-2.5 bg-slate-900 hover:bg-slate-800 text-white font-bold rounded-xl text-xs flex items-center gap-2  transition"
           >
             <Truck className="h-4 w-4" />
             <span>Fulfill Orders</span>
@@ -129,71 +129,71 @@ export default function VendorDashboardPage() {
 
       {/* Metric Cards */}
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
-        <div className="bg-white p-5 rounded-2xl border border-slate-200/80 shadow-sm">
+        <div className="bg-surface p-5 rounded-2xl border border-edge/80 ">
           <div className="flex items-center justify-between">
-            <span className="text-xs font-bold uppercase tracking-wider text-slate-400">Total Sales</span>
+            <span className="text-xs font-bold uppercase tracking-wider text-ink-muted">Total Sales</span>
             <div className="h-9 w-9 rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center">
               <DollarSign className="h-5 w-5" />
             </div>
           </div>
           <div className="mt-3">
-            <p className="text-2xl font-black text-slate-900">
+            <p className="text-2xl font-display font-bold text-ink">
               ₹{grossSales.toLocaleString('en-IN', { minimumFractionDigits: 2 })}
             </p>
-            <p className="text-xs text-slate-400 mt-1">Across all order items</p>
+            <p className="text-xs text-ink-muted mt-1">Across all order items</p>
           </div>
         </div>
 
-        <div className="bg-white p-5 rounded-2xl border border-slate-200/80 shadow-sm">
+        <div className="bg-surface p-5 rounded-2xl border border-edge/80 ">
           <div className="flex items-center justify-between">
-            <span className="text-xs font-bold uppercase tracking-wider text-slate-400">Active Listings</span>
-            <div className="h-9 w-9 rounded-xl bg-blue-50 text-blue-600 flex items-center justify-center">
+            <span className="text-xs font-bold uppercase tracking-wider text-ink-muted">Active Listings</span>
+            <div className="h-9 w-9 rounded-xl bg-blue-50 text-accent flex items-center justify-center">
               <Package className="h-5 w-5" />
             </div>
           </div>
           <div className="mt-3">
-            <p className="text-2xl font-black text-slate-900">{activeProducts}</p>
-            <p className="text-xs text-slate-400 mt-1">{totalProducts} total in catalog</p>
+            <p className="text-2xl font-display font-bold text-ink">{activeProducts}</p>
+            <p className="text-xs text-ink-muted mt-1">{totalProducts} total in catalog</p>
           </div>
         </div>
 
-        <div className="bg-white p-5 rounded-2xl border border-slate-200/80 shadow-sm">
+        <div className="bg-surface p-5 rounded-2xl border border-edge/80 ">
           <div className="flex items-center justify-between">
-            <span className="text-xs font-bold uppercase tracking-wider text-slate-400">Pending Shipments</span>
+            <span className="text-xs font-bold uppercase tracking-wider text-ink-muted">Pending Shipments</span>
             <div className="h-9 w-9 rounded-xl bg-amber-50 text-amber-600 flex items-center justify-center">
               <Clock className="h-5 w-5" />
             </div>
           </div>
           <div className="mt-3">
-            <p className="text-2xl font-black text-slate-900">{pendingFulfillments}</p>
+            <p className="text-2xl font-display font-bold text-ink">{pendingFulfillments}</p>
             <p className="text-xs text-amber-600 font-semibold mt-1">Requires packaging or dispatch</p>
           </div>
         </div>
 
-        <div className="bg-white p-5 rounded-2xl border border-slate-200/80 shadow-sm">
+        <div className="bg-surface p-5 rounded-2xl border border-edge/80 ">
           <div className="flex items-center justify-between">
-            <span className="text-xs font-bold uppercase tracking-wider text-slate-400">Commission Rate</span>
+            <span className="text-xs font-bold uppercase tracking-wider text-ink-muted">Commission Rate</span>
             <div className="h-9 w-9 rounded-xl bg-purple-50 text-purple-600 flex items-center justify-center">
               <TrendingUp className="h-5 w-5" />
             </div>
           </div>
           <div className="mt-3">
-            <p className="text-2xl font-black text-slate-900">{vendor?.commissionRate || 10}%</p>
-            <p className="text-xs text-slate-400 mt-1">Platform settlement fee</p>
+            <p className="text-2xl font-display font-bold text-ink">{vendor?.commissionRate || 10}%</p>
+            <p className="text-xs text-ink-muted mt-1">Platform settlement fee</p>
           </div>
         </div>
       </div>
 
       {/* Recent Orders Section */}
-      <div className="bg-white rounded-2xl border border-slate-200/80 shadow-sm overflow-hidden">
-        <div className="p-6 border-b border-slate-100 flex items-center justify-between">
+      <div className="bg-surface rounded-2xl border border-edge/80  overflow-hidden">
+        <div className="p-6 border-b border-edge flex items-center justify-between">
           <div>
-            <h2 className="text-base font-bold text-slate-900">Recent Customer Orders</h2>
-            <p className="text-xs text-slate-500">Incoming purchase orders containing your merchandise.</p>
+            <h2 className="text-base font-bold text-ink">Recent Customer Orders</h2>
+            <p className="text-xs text-ink-muted">Incoming purchase orders containing your merchandise.</p>
           </div>
           <Link
             href="/vendor/orders"
-            className="text-xs font-bold text-blue-600 hover:text-blue-700 flex items-center gap-1"
+            className="text-xs font-bold text-accent hover:text-blue-700 flex items-center gap-1"
           >
             <span>View All</span>
             <ArrowUpRight className="h-3.5 w-3.5" />
@@ -201,14 +201,14 @@ export default function VendorDashboardPage() {
         </div>
 
         {orders.length === 0 ? (
-          <div className="p-12 text-center text-slate-400 text-sm">
+          <div className="p-12 text-center text-ink-muted text-sm">
             <ShoppingBag className="h-8 w-8 mx-auto mb-2 opacity-40" />
             <p>No customer orders placed yet.</p>
           </div>
         ) : (
           <div className="overflow-x-auto">
             <table className="w-full text-left text-xs">
-              <thead className="bg-slate-50 border-b border-slate-100 text-slate-500 uppercase font-semibold">
+              <thead className="bg-canvas border-b border-edge text-ink-muted uppercase font-semibold">
                 <tr>
                   <th className="px-6 py-3">Order Number</th>
                   <th className="px-6 py-3">Items Sold</th>
@@ -218,16 +218,16 @@ export default function VendorDashboardPage() {
                   <th className="px-6 py-3 text-right">Action</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-slate-100">
+              <tbody className="divide-y divide-edge">
                 {orders.slice(0, 5).map((order) => (
-                  <tr key={order.id} className="hover:bg-slate-50/50">
-                    <td className="px-6 py-4 font-mono font-bold text-slate-800">
+                  <tr key={order.id} className="hover:bg-canvas/50">
+                    <td className="px-6 py-4 font-mono font-bold text-ink">
                       ORD-{order.id.slice(0, 8).toUpperCase()}
                     </td>
-                    <td className="px-6 py-4 text-slate-600">
+                    <td className="px-6 py-4 text-ink-secondary">
                       {order.orderItems.length} product(s)
                     </td>
-                    <td className="px-6 py-4 font-semibold text-slate-900">
+                    <td className="px-6 py-4 font-semibold text-ink">
                       ₹{order.total.toLocaleString('en-IN', { minimumFractionDigits: 2 })}
                     </td>
                     <td className="px-6 py-4">
@@ -235,13 +235,13 @@ export default function VendorDashboardPage() {
                         {order.status}
                       </span>
                     </td>
-                    <td className="px-6 py-4 text-slate-400">
+                    <td className="px-6 py-4 text-ink-muted">
                       {new Date(order.createdAt).toLocaleDateString()}
                     </td>
                     <td className="px-6 py-4 text-right">
                       <Link
                         href="/vendor/orders"
-                        className="text-blue-600 hover:text-blue-700 font-bold hover:underline"
+                        className="text-accent hover:text-blue-700 font-bold hover:underline"
                       >
                         Manage
                       </Link>

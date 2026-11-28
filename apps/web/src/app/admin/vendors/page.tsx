@@ -112,8 +112,8 @@ export default function AdminVendorsPage() {
     <div className="space-y-6">
       {/* Header */}
       <div>
-        <h1 className="text-2xl font-black text-white tracking-tight">Merchant Approvals & KYC</h1>
-        <p className="text-sm text-slate-400 mt-1">
+        <h1 className="text-2xl font-display font-bold text-white tracking-tight">Merchant Approvals & KYC</h1>
+        <p className="text-sm text-ink-muted mt-1">
           Review business registration licenses, inspect bank accounts, and approve merchant stores.
         </p>
       </div>
@@ -125,9 +125,9 @@ export default function AdminVendorsPage() {
       )}
 
       {/* Filter Bar */}
-      <div className="bg-slate-900 p-4 rounded-2xl border border-slate-800 shadow-sm flex flex-col sm:flex-row items-center justify-between gap-3">
+      <div className="bg-slate-900 p-4 rounded-2xl border border-slate-800  flex flex-col sm:flex-row items-center justify-between gap-3">
         <div className="relative w-full sm:w-72">
-          <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-slate-400" />
+          <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-ink-muted" />
           <input
             type="text"
             value={searchTerm}
@@ -144,8 +144,8 @@ export default function AdminVendorsPage() {
               onClick={() => setStatusFilter(st)}
               className={`px-3 py-1.5 rounded-lg text-xs font-bold transition whitespace-nowrap ${
                 statusFilter === st
-                  ? 'bg-rose-600 text-white shadow-sm'
-                  : 'bg-slate-800 text-slate-400 hover:bg-slate-700 hover:text-white'
+                  ? 'bg-rose-600 text-white '
+                  : 'bg-slate-800 text-ink-muted hover:bg-slate-700 hover:text-white'
               }`}
             >
               {st}
@@ -155,23 +155,23 @@ export default function AdminVendorsPage() {
       </div>
 
       {/* Vendors Table */}
-      <div className="bg-slate-900 rounded-2xl border border-slate-800 shadow-sm overflow-hidden">
+      <div className="bg-slate-900 rounded-2xl border border-slate-800  overflow-hidden">
         {loading ? (
           <div className="flex items-center justify-center p-16">
             <Loader2 className="h-6 w-6 animate-spin text-rose-500" />
           </div>
         ) : filteredVendors.length === 0 ? (
-          <div className="p-16 text-center text-slate-500 text-sm">
+          <div className="p-16 text-center text-ink-muted text-sm">
             <Store className="h-10 w-10 mx-auto mb-3 opacity-30" />
-            <p className="font-semibold text-slate-400">No merchant stores found</p>
-            <p className="text-xs text-slate-500 mt-1">
+            <p className="font-semibold text-ink-muted">No merchant stores found</p>
+            <p className="text-xs text-ink-muted mt-1">
               Applications submitted by users will appear here for review.
             </p>
           </div>
         ) : (
           <div className="overflow-x-auto">
             <table className="w-full text-left text-xs">
-              <thead className="bg-slate-950/60 border-b border-slate-800 text-slate-400 uppercase font-semibold">
+              <thead className="bg-slate-950/60 border-b border-slate-800 text-ink-muted uppercase font-semibold">
                 <tr>
                   <th className="px-6 py-3.5">Store / Brand</th>
                   <th className="px-6 py-3.5">Commission</th>
@@ -186,7 +186,7 @@ export default function AdminVendorsPage() {
                   <tr key={vendor.id} className="hover:bg-slate-800/40 transition">
                     <td className="px-6 py-4">
                       <p className="font-bold text-white">{vendor.storeName}</p>
-                      <p className="text-[11px] text-slate-400 font-mono">/{vendor.slug}</p>
+                      <p className="text-[11px] text-ink-muted font-mono">/{vendor.slug}</p>
                     </td>
                     <td className="px-6 py-4 font-mono font-semibold text-slate-200">
                       {vendor.commissionRate}%
@@ -200,16 +200,16 @@ export default function AdminVendorsPage() {
                             ? 'bg-amber-500/10 text-amber-400 border-amber-500/20'
                             : vendor.status === VendorStatus.REJECTED
                             ? 'bg-rose-500/10 text-rose-400 border-rose-500/20'
-                            : 'bg-slate-800 text-slate-400 border-slate-700'
+                            : 'bg-slate-800 text-ink-muted border-slate-700'
                         }`}
                       >
                         {vendor.status}
                       </span>
                     </td>
-                    <td className="px-6 py-4 text-slate-400">
+                    <td className="px-6 py-4 text-ink-muted">
                       {vendor.documents?.length || 0} document(s)
                     </td>
-                    <td className="px-6 py-4 text-slate-400">
+                    <td className="px-6 py-4 text-ink-muted">
                       {new Date(vendor.createdAt).toLocaleDateString()}
                     </td>
                     <td className="px-6 py-4 text-right">
@@ -240,11 +240,11 @@ export default function AdminVendorsPage() {
             <div className="flex items-center justify-between pb-4 border-b border-slate-800">
               <div>
                 <h2 className="text-base font-bold text-white">Merchant Application Review</h2>
-                <p className="text-xs text-slate-400">{selectedVendor.storeName} ({selectedVendor.slug})</p>
+                <p className="text-xs text-ink-muted">{selectedVendor.storeName} ({selectedVendor.slug})</p>
               </div>
               <button
                 onClick={() => setSelectedVendor(null)}
-                className="text-slate-400 hover:text-white"
+                className="text-ink-muted hover:text-white"
               >
                 ✕
               </button>
@@ -259,24 +259,24 @@ export default function AdminVendorsPage() {
               {selectedVendor.bankAccount ? (
                 <div className="bg-slate-950 p-3 rounded-xl border border-slate-800 text-xs grid grid-cols-2 gap-2">
                   <div>
-                    <span className="text-slate-500">Account Holder:</span>
+                    <span className="text-ink-muted">Account Holder:</span>
                     <p className="font-semibold text-slate-200">{selectedVendor.bankAccount.accountHolder}</p>
                   </div>
                   <div>
-                    <span className="text-slate-500">Bank:</span>
+                    <span className="text-ink-muted">Bank:</span>
                     <p className="font-semibold text-slate-200">{selectedVendor.bankAccount.bankName}</p>
                   </div>
                   <div>
-                    <span className="text-slate-500">Account Number:</span>
+                    <span className="text-ink-muted">Account Number:</span>
                     <p className="font-mono text-slate-200">{selectedVendor.bankAccount.accountNumber}</p>
                   </div>
                   <div>
-                    <span className="text-slate-500">IFSC Code:</span>
+                    <span className="text-ink-muted">IFSC Code:</span>
                     <p className="font-mono text-slate-200">{selectedVendor.bankAccount.ifscCode}</p>
                   </div>
                 </div>
               ) : (
-                <p className="text-xs text-slate-500 italic">No bank account registered yet.</p>
+                <p className="text-xs text-ink-muted italic">No bank account registered yet.</p>
               )}
             </div>
 
@@ -288,7 +288,7 @@ export default function AdminVendorsPage() {
               </h3>
 
               {(!selectedVendor.documents || selectedVendor.documents.length === 0) ? (
-                <p className="text-xs text-slate-500 italic">No KYC documents uploaded.</p>
+                <p className="text-xs text-ink-muted italic">No KYC documents uploaded.</p>
               ) : (
                 <div className="space-y-2">
                   {selectedVendor.documents.map((doc) => (
@@ -298,7 +298,7 @@ export default function AdminVendorsPage() {
                     >
                       <div>
                         <p className="font-semibold text-slate-200">{doc.documentType}</p>
-                        <p className="text-[11px] text-slate-400 font-mono">{doc.storageKey}</p>
+                        <p className="text-[11px] text-ink-muted font-mono">{doc.storageKey}</p>
                       </div>
 
                       <div className="flex items-center gap-2">
@@ -372,14 +372,14 @@ export default function AdminVendorsPage() {
                 <button
                   type="button"
                   onClick={() => setSelectedVendor(null)}
-                  className="px-4 py-2 text-xs font-bold text-slate-400 hover:text-white rounded-lg transition"
+                  className="px-4 py-2 text-xs font-bold text-ink-muted hover:text-white rounded-lg transition"
                 >
                   Close
                 </button>
                 <button
                   type="submit"
                   disabled={updating}
-                  className="px-5 py-2.5 bg-rose-600 hover:bg-rose-700 text-white text-xs font-bold rounded-xl shadow-sm transition"
+                  className="px-5 py-2.5 bg-rose-600 hover:bg-rose-700 text-white text-xs font-bold rounded-xl  transition"
                 >
                   {updating ? 'Saving...' : 'Confirm Decision'}
                 </button>

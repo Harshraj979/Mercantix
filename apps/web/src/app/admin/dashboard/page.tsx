@@ -99,8 +99,8 @@ export default function AdminDashboardPage() {
       {/* Header */}
       <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
         <div>
-          <h1 className="text-2xl font-black text-white tracking-tight">Marketplace Control Center</h1>
-          <p className="text-sm text-slate-400 mt-1">
+          <h1 className="text-2xl font-display font-bold text-white tracking-tight">Marketplace Control Center</h1>
+          <p className="text-sm text-ink-muted mt-1">
             Platform GMV, merchant compliance governance, and transactional outbox telemetry.
           </p>
         </div>
@@ -116,7 +116,7 @@ export default function AdminDashboardPage() {
           </button>
           <Link
             href="/admin/vendors"
-            className="px-4 py-2.5 bg-rose-600 hover:bg-rose-700 text-white rounded-xl text-xs font-bold flex items-center gap-2 shadow-sm transition"
+            className="px-4 py-2.5 bg-rose-600 hover:bg-rose-700 text-white rounded-xl text-xs font-bold flex items-center gap-2  transition"
           >
             <Store className="h-4 w-4" />
             <span>Review Applications ({pendingVendors})</span>
@@ -132,59 +132,59 @@ export default function AdminDashboardPage() {
 
       {/* KPI Cards */}
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
-        <div className="bg-slate-900 p-5 rounded-2xl border border-slate-800 shadow-sm">
+        <div className="bg-slate-900 p-5 rounded-2xl border border-slate-800 ">
           <div className="flex items-center justify-between">
-            <span className="text-xs font-bold uppercase tracking-wider text-slate-400">Platform GMV</span>
+            <span className="text-xs font-bold uppercase tracking-wider text-ink-muted">Platform GMV</span>
             <div className="h-9 w-9 rounded-xl bg-emerald-500/10 text-emerald-400 flex items-center justify-center">
               <DollarSign className="h-5 w-5" />
             </div>
           </div>
           <div className="mt-3">
-            <p className="text-2xl font-black text-white">
+            <p className="text-2xl font-display font-bold text-white">
               ₹{platformGMV.toLocaleString('en-IN', { minimumFractionDigits: 2 })}
             </p>
-            <p className="text-xs text-slate-400 mt-1">Across all vendor transactions</p>
+            <p className="text-xs text-ink-muted mt-1">Across all vendor transactions</p>
           </div>
         </div>
 
-        <div className="bg-slate-900 p-5 rounded-2xl border border-slate-800 shadow-sm">
+        <div className="bg-slate-900 p-5 rounded-2xl border border-slate-800 ">
           <div className="flex items-center justify-between">
-            <span className="text-xs font-bold uppercase tracking-wider text-slate-400">Active Merchants</span>
+            <span className="text-xs font-bold uppercase tracking-wider text-ink-muted">Active Merchants</span>
             <div className="h-9 w-9 rounded-xl bg-blue-500/10 text-blue-400 flex items-center justify-center">
               <Store className="h-5 w-5" />
             </div>
           </div>
           <div className="mt-3">
-            <p className="text-2xl font-black text-white">{approvedVendors}</p>
-            <p className="text-xs text-slate-400 mt-1">{vendors.length} total registered</p>
+            <p className="text-2xl font-display font-bold text-white">{approvedVendors}</p>
+            <p className="text-xs text-ink-muted mt-1">{vendors.length} total registered</p>
           </div>
         </div>
 
-        <div className="bg-slate-900 p-5 rounded-2xl border border-slate-800 shadow-sm">
+        <div className="bg-slate-900 p-5 rounded-2xl border border-slate-800 ">
           <div className="flex items-center justify-between">
-            <span className="text-xs font-bold uppercase tracking-wider text-slate-400">Pending KYC Review</span>
+            <span className="text-xs font-bold uppercase tracking-wider text-ink-muted">Pending KYC Review</span>
             <div className="h-9 w-9 rounded-xl bg-amber-500/10 text-amber-400 flex items-center justify-center">
               <AlertTriangle className="h-5 w-5" />
             </div>
           </div>
           <div className="mt-3">
-            <p className="text-2xl font-black text-white">{pendingVendors}</p>
+            <p className="text-2xl font-display font-bold text-white">{pendingVendors}</p>
             <p className="text-xs text-amber-400 font-semibold mt-1">Awaiting compliance verification</p>
           </div>
         </div>
 
-        <div className="bg-slate-900 p-5 rounded-2xl border border-slate-800 shadow-sm">
+        <div className="bg-slate-900 p-5 rounded-2xl border border-slate-800 ">
           <div className="flex items-center justify-between">
-            <span className="text-xs font-bold uppercase tracking-wider text-slate-400">Outbox Events</span>
+            <span className="text-xs font-bold uppercase tracking-wider text-ink-muted">Outbox Events</span>
             <div className="h-9 w-9 rounded-xl bg-purple-500/10 text-purple-400 flex items-center justify-center">
               <Activity className="h-5 w-5" />
             </div>
           </div>
           <div className="mt-3">
-            <p className="text-2xl font-black text-white">
-              {outboxStats?.pending ?? 0} <span className="text-xs font-normal text-slate-400">pending</span>
+            <p className="text-2xl font-display font-bold text-white">
+              {outboxStats?.pending ?? 0} <span className="text-xs font-normal text-ink-muted">pending</span>
             </p>
-            <p className="text-xs text-slate-400 mt-1">
+            <p className="text-xs text-ink-muted mt-1">
               {outboxStats?.deadLetter ?? 0} dead-letter retries
             </p>
           </div>
@@ -192,11 +192,11 @@ export default function AdminDashboardPage() {
       </div>
 
       {/* Recent Orders Section */}
-      <div className="bg-slate-900 rounded-2xl border border-slate-800 shadow-sm overflow-hidden">
+      <div className="bg-slate-900 rounded-2xl border border-slate-800  overflow-hidden">
         <div className="p-6 border-b border-slate-800 flex items-center justify-between">
           <div>
             <h2 className="text-base font-bold text-white">Recent Platform Orders</h2>
-            <p className="text-xs text-slate-400">Live order stream across all customer checkouts.</p>
+            <p className="text-xs text-ink-muted">Live order stream across all customer checkouts.</p>
           </div>
           <Link
             href="/admin/orders"
@@ -208,14 +208,14 @@ export default function AdminDashboardPage() {
         </div>
 
         {orders.length === 0 ? (
-          <div className="p-12 text-center text-slate-500 text-sm">
+          <div className="p-12 text-center text-ink-muted text-sm">
             <ShoppingBag className="h-8 w-8 mx-auto mb-2 opacity-40" />
             <p>No transactions registered yet.</p>
           </div>
         ) : (
           <div className="overflow-x-auto">
             <table className="w-full text-left text-xs">
-              <thead className="bg-slate-950/60 border-b border-slate-800 text-slate-400 uppercase font-semibold">
+              <thead className="bg-slate-950/60 border-b border-slate-800 text-ink-muted uppercase font-semibold">
                 <tr>
                   <th className="px-6 py-3">Order ID</th>
                   <th className="px-6 py-3">Buyer ID</th>
@@ -232,13 +232,13 @@ export default function AdminDashboardPage() {
                     <td className="px-6 py-4 font-mono font-bold text-slate-200">
                       ORD-{order.id.slice(0, 8).toUpperCase()}
                     </td>
-                    <td className="px-6 py-4 font-mono text-slate-400">
+                    <td className="px-6 py-4 font-mono text-ink-muted">
                       {order.buyerId.slice(0, 8)}...
                     </td>
                     <td className="px-6 py-4 font-bold text-emerald-400">
                       ₹{order.total.toLocaleString('en-IN', { minimumFractionDigits: 2 })}
                     </td>
-                    <td className="px-6 py-4 text-slate-400">
+                    <td className="px-6 py-4 text-ink-muted">
                       ₹{order.platformFee.toLocaleString('en-IN', { minimumFractionDigits: 2 })}
                     </td>
                     <td className="px-6 py-4">
@@ -246,7 +246,7 @@ export default function AdminDashboardPage() {
                         {order.status}
                       </span>
                     </td>
-                    <td className="px-6 py-4 text-slate-400">
+                    <td className="px-6 py-4 text-ink-muted">
                       {new Date(order.createdAt).toLocaleDateString()}
                     </td>
                     <td className="px-6 py-4 text-right">

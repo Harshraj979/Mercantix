@@ -90,8 +90,8 @@ export default function AdminOrdersPage() {
     <div className="space-y-6">
       {/* Header */}
       <div>
-        <h1 className="text-2xl font-black text-white tracking-tight">Global Marketplace Orders</h1>
-        <p className="text-sm text-slate-400 mt-1">
+        <h1 className="text-2xl font-display font-bold text-white tracking-tight">Global Marketplace Orders</h1>
+        <p className="text-sm text-ink-muted mt-1">
           Inspect cross-vendor orders, tax and platform fee breakdowns, and administrative overrides.
         </p>
       </div>
@@ -103,9 +103,9 @@ export default function AdminOrdersPage() {
       )}
 
       {/* Filter Bar */}
-      <div className="bg-slate-900 p-4 rounded-2xl border border-slate-800 shadow-sm flex flex-col sm:flex-row items-center justify-between gap-3">
+      <div className="bg-slate-900 p-4 rounded-2xl border border-slate-800  flex flex-col sm:flex-row items-center justify-between gap-3">
         <div className="relative w-full sm:w-72">
-          <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-slate-400" />
+          <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-ink-muted" />
           <input
             type="text"
             value={searchTerm}
@@ -123,8 +123,8 @@ export default function AdminOrdersPage() {
                 onClick={() => setStatusFilter(st)}
                 className={`px-3 py-1.5 rounded-lg text-xs font-bold transition whitespace-nowrap ${
                   statusFilter === st
-                    ? 'bg-rose-600 text-white shadow-sm'
-                    : 'bg-slate-800 text-slate-400 hover:bg-slate-700 hover:text-white'
+                    ? 'bg-rose-600 text-white '
+                    : 'bg-slate-800 text-ink-muted hover:bg-slate-700 hover:text-white'
                 }`}
               >
                 {st}
@@ -135,21 +135,21 @@ export default function AdminOrdersPage() {
       </div>
 
       {/* Orders Table */}
-      <div className="bg-slate-900 rounded-2xl border border-slate-800 shadow-sm overflow-hidden">
+      <div className="bg-slate-900 rounded-2xl border border-slate-800  overflow-hidden">
         {loading ? (
           <div className="flex items-center justify-center p-16">
             <Loader2 className="h-6 w-6 animate-spin text-rose-500" />
           </div>
         ) : filteredOrders.length === 0 ? (
-          <div className="p-16 text-center text-slate-500 text-sm">
+          <div className="p-16 text-center text-ink-muted text-sm">
             <ShoppingBag className="h-10 w-10 mx-auto mb-3 opacity-30" />
-            <p className="font-semibold text-slate-400">No platform orders found</p>
-            <p className="text-xs text-slate-500 mt-1">Customer orders will appear here in real-time.</p>
+            <p className="font-semibold text-ink-muted">No platform orders found</p>
+            <p className="text-xs text-ink-muted mt-1">Customer orders will appear here in real-time.</p>
           </div>
         ) : (
           <div className="overflow-x-auto">
             <table className="w-full text-left text-xs">
-              <thead className="bg-slate-950/60 border-b border-slate-800 text-slate-400 uppercase font-semibold">
+              <thead className="bg-slate-950/60 border-b border-slate-800 text-ink-muted uppercase font-semibold">
                 <tr>
                   <th className="px-6 py-3.5">Order ID / Date</th>
                   <th className="px-6 py-3.5">Buyer</th>
@@ -167,14 +167,14 @@ export default function AdminOrdersPage() {
                       <p className="font-mono font-bold text-white">
                         ORD-{order.id.slice(0, 8).toUpperCase()}
                       </p>
-                      <p className="text-[11px] text-slate-400">
+                      <p className="text-[11px] text-ink-muted">
                         {new Date(order.createdAt).toLocaleDateString()}
                       </p>
                     </td>
                     <td className="px-6 py-4 font-mono text-slate-300">
                       {order.buyerId.slice(0, 8)}...
                     </td>
-                    <td className="px-6 py-4 text-slate-400">
+                    <td className="px-6 py-4 text-ink-muted">
                       {order.orderItems.length} item(s)
                     </td>
                     <td className="px-6 py-4 text-slate-300">
@@ -226,11 +226,11 @@ export default function AdminOrdersPage() {
             <div className="flex items-center justify-between pb-4 border-b border-slate-800">
               <div>
                 <h2 className="text-base font-bold text-white">Order Status Override</h2>
-                <p className="text-xs text-slate-400 font-mono">ORD-{selectedOrder.id.slice(0, 8).toUpperCase()}</p>
+                <p className="text-xs text-ink-muted font-mono">ORD-{selectedOrder.id.slice(0, 8).toUpperCase()}</p>
               </div>
               <button
                 onClick={() => setSelectedOrder(null)}
-                className="text-slate-400 hover:text-white"
+                className="text-ink-muted hover:text-white"
               >
                 ✕
               </button>
@@ -238,7 +238,7 @@ export default function AdminOrdersPage() {
 
             {/* Line Items Snapshot */}
             <div className="py-4 border-b border-slate-800 space-y-2">
-              <p className="text-xs font-bold uppercase tracking-wider text-slate-400">Order Items:</p>
+              <p className="text-xs font-bold uppercase tracking-wider text-ink-muted">Order Items:</p>
               <div className="space-y-2">
                 {selectedOrder.orderItems.map((item) => (
                   <div
@@ -247,7 +247,7 @@ export default function AdminOrdersPage() {
                   >
                     <div>
                       <p className="font-semibold text-slate-200">{item.productName || 'Product'}</p>
-                      <p className="text-[11px] text-slate-400">
+                      <p className="text-[11px] text-ink-muted">
                         Vendor: {item.vendorName || item.vendorId.slice(0, 8)} • Qty: {item.quantity}
                       </p>
                     </div>
@@ -291,14 +291,14 @@ export default function AdminOrdersPage() {
                 <button
                   type="button"
                   onClick={() => setSelectedOrder(null)}
-                  className="px-4 py-2 text-xs font-bold text-slate-400 hover:text-white rounded-lg transition"
+                  className="px-4 py-2 text-xs font-bold text-ink-muted hover:text-white rounded-lg transition"
                 >
                   Cancel
                 </button>
                 <button
                   type="submit"
                   disabled={updating}
-                  className="px-5 py-2.5 bg-rose-600 hover:bg-rose-700 text-white text-xs font-bold rounded-xl shadow-sm transition"
+                  className="px-5 py-2.5 bg-rose-600 hover:bg-rose-700 text-white text-xs font-bold rounded-xl  transition"
                 >
                   {updating ? 'Updating...' : 'Save Override'}
                 </button>
