@@ -7,7 +7,8 @@
     "migrate": "prisma migrate dev",
     "studio": "prisma studio",
     "seed": "prisma db seed",
-    "import-flipkart": "ts-node --transpile-only prisma/import-flipkart.ts"
+    "import-flipkart": "ts-node --transpile-only prisma/import-flipkart.ts",
+    "prune-images": "ts-node --transpile-only prisma/prune-dead-images.ts"
   },
   "prisma": {
     "seed": "ts-node --transpile-only prisma/seed.ts"

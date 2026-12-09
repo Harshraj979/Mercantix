@@ -16,7 +16,8 @@
     "db:migrate": "npm run migrate --workspace=@mercantix/database",
     "db:studio": "npm run studio --workspace=@mercantix/database",
     "db:seed": "npm run seed --workspace=@mercantix/database",
-    "db:import-flipkart": "npm run import-flipkart --workspace=@mercantix/database"
+    "db:import-flipkart": "npm run import-flipkart --workspace=@mercantix/database",
+    "db:prune-images": "npm run prune-images --workspace=@mercantix/database"
   },
   "devDependencies": {
     "turbo": "^2.0.0"
