@@ -3,6 +3,7 @@ import { prisma } from '@mercantix/database';
 import { RoleName } from '@mercantix/contracts';
 import { requireAuth } from '@/lib/server/auth';
 import { mapProduct } from '@/lib/server/mappers';
+import { cacheGet, cacheSet, invalidateCatalogCache } from '@/lib/server/redis';
 
 const productInclude = {
   vendor: { select: { storeName: true } },
@@ -13,15 +14,27 @@ const productInclude = {
 };
 
 export async function GET(req: NextRequest) {
+  const start = performance.now();
   try {
     const { searchParams } = new URL(req.url);
-    const search = searchParams.get('search')?.trim();
-    const categoryId = searchParams.get('categoryId')?.trim();
-    const minPriceRaw = searchParams.get('minPrice');
-    const maxPriceRaw = searchParams.get('maxPrice');
+    const search = searchParams.get('search')?.trim() || '';
+    const categoryId = searchParams.get('categoryId')?.trim() || '';
+    const minPriceRaw = searchParams.get('minPrice') || '';
+    const maxPriceRaw = searchParams.get('maxPrice') || '';
     const sort = searchParams.get('sort') || 'newest';
     const page = Math.max(1, parseInt(searchParams.get('page') || '1', 10) || 1);
     const limit = Math.min(100, Math.max(1, parseInt(searchParams.get('limit') || '20', 10) || 20));
+
+    const cacheKey = `products:list:${JSON.stringify({ search, categoryId, minPriceRaw, maxPriceRaw, sort, page, limit })}`;
+    const cached = await cacheGet<any>(cacheKey);
+    if (cached) {
+      return NextResponse.json(cached, {
+        headers: {
+          'X-Cache': 'HIT',
+          'X-Response-Time': `${Math.round(performance.now() - start)}ms`,
+        },
+      });
+    }
 
     const where: any = { status: 'ACTIVE' };
     if (categoryId) where.categoryId = categoryId;
@@ -60,9 +73,18 @@ export async function GET(req: NextRequest) {
       prisma.product.count({ where }),
     ]);
 
-    return NextResponse.json({
+    const payload = {
       data: items.map(mapProduct),
       meta: { total, page, limit, totalPages: Math.ceil(total / limit) || 1 },
+    };
+
+    await cacheSet(cacheKey, payload, 60);
+
+    return NextResponse.json(payload, {
+      headers: {
+        'X-Cache': 'MISS',
+        'X-Response-Time': `${Math.round(performance.now() - start)}ms`,
+      },
     });
   } catch (err) {
     console.error('List products error:', err);
@@ -120,6 +142,8 @@ export async function POST(req: NextRequest) {
       },
       include: productInclude,
     });
+
+    await invalidateCatalogCache();
 
     return NextResponse.json(mapProduct(created), { status: 201 });
   } catch (err) {

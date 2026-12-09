@@ -3,6 +3,7 @@ import { prisma } from '@mercantix/database';
 import { RoleName } from '@mercantix/contracts';
 import { requireAuth } from '@/lib/server/auth';
 import { mapProduct } from '@/lib/server/mappers';
+import { invalidateCatalogCache } from '@/lib/server/redis';
 
 export async function PATCH(
   req: NextRequest,
@@ -39,6 +40,8 @@ export async function PATCH(
       },
     });
 
+    await invalidateCatalogCache(updated.slug);
+
     return NextResponse.json(mapProduct(updated));
   } catch (err) {
     console.error('Update product error:', err);
@@ -64,6 +67,7 @@ export async function DELETE(
     }
 
     await prisma.product.delete({ where: { id: params.id } });
+    await invalidateCatalogCache(existing.slug);
     return new NextResponse(null, { status: 204 });
   } catch (err) {
     console.error('Delete product error:', err);
