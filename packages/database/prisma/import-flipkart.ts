@@ -146,7 +146,7 @@ async function main() {
   topBrands.add('Mercantix Marketplace');
 
   const vendorIdByBrand = new Map<string, string>();
-  for (const brand of topBrands) {
+  for (const brand of Array.from(topBrands)) {
     const brandSlug = slugify(brand) || 'marketplace';
     const email = `seller.${brandSlug}@mercantix.com`;
     const user = await prisma.user.upsert({
@@ -174,7 +174,11 @@ async function main() {
     });
     vendorIdByBrand.set(brand, vendor.id);
   }
-  const fallbackVendorId = vendorIdByBrand.get('Mercantix Marketplace')!;
+  const fallbackVendorId = vendorIdByBrand.get('Mercantix Marketplace');
+  console.log(`Vendors ready: ${vendorIdByBrand.size}, fallbackVendorId=${fallbackVendorId}`);
+  if (!fallbackVendorId) {
+    throw new Error('Failed to resolve fallbackVendorId for Mercantix Marketplace');
+  }
 
   // 3. Upsert top-2-level Categories
   const categoryIdByKey = new Map<string, string>();
