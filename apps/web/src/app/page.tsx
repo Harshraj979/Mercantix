@@ -11,6 +11,7 @@ export default function HomePage() {
   const [products, setProducts] = useState<ProductResponse[]>([]);
   const [categories, setCategories] = useState<CategoryResponse[]>([]);
   const [loading, setLoading] = useState(true);
+  const [spotlightImgFailed, setSpotlightImgFailed] = useState(false);
 
   useEffect(() => {
     Promise.all([
@@ -63,10 +64,11 @@ export default function HomePage() {
               className="group block bg-surface border border-edge rounded-2xl p-4 hover:border-ink/30 transition-colors duration-200 ease-craft"
             >
               <div className="aspect-[4/3] w-full bg-well rounded-xl overflow-hidden flex items-center justify-center">
-                {spotlight.images && spotlight.images.length > 0 ? (
+                {spotlight.images && spotlight.images.length > 0 && !spotlightImgFailed ? (
                   <img
                     src={spotlight.images[0].storageKey}
                     alt={spotlight.images[0].altText || spotlight.name}
+                    onError={() => setSpotlightImgFailed(true)}
                     className="w-full h-full object-cover group-hover:scale-[1.03] transition-transform duration-300 ease-craft"
                   />
                 ) : (

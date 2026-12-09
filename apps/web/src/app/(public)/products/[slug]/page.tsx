@@ -32,6 +32,7 @@ export default function ProductDetailPage() {
   const [isLoading, setIsLoading] = useState(true);
   const [isAdding, setIsAdding] = useState(false);
   const [isAdded, setIsAdded] = useState(false);
+  const [imgFailed, setImgFailed] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
   const addItem = useCartStore((state) => state.addItem);
@@ -111,10 +112,11 @@ export default function ProductDetailPage() {
       <div className="grid grid-cols-1 md:grid-cols-2 gap-10 bg-surface p-6 sm:p-8 rounded-2xl border border-edge">
         <div>
           <div className="aspect-square bg-well rounded-xl overflow-hidden flex items-center justify-center">
-            {product.images && product.images.length > 0 ? (
+            {product.images && product.images.length > 0 && !imgFailed ? (
               <img
                 src={product.images[0].storageKey}
                 alt={product.images[0].altText || product.name}
+                onError={() => setImgFailed(true)}
                 className="w-full h-full object-cover"
               />
             ) : (

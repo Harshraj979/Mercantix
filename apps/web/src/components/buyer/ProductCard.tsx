@@ -14,6 +14,7 @@ interface ProductCardProps {
 export function ProductCard({ product }: ProductCardProps) {
   const [isAdding, setIsAdding] = useState(false);
   const [isAdded, setIsAdded] = useState(false);
+  const [imgFailed, setImgFailed] = useState(false);
   const addItem = useCartStore((state) => state.addItem);
   const accessToken = useAuthStore((state) => state.accessToken);
 
@@ -40,10 +41,11 @@ export function ProductCard({ product }: ProductCardProps) {
     <div className="group bg-surface border border-edge rounded-xl overflow-hidden hover:border-ink/30 transition-colors duration-200 ease-craft flex flex-col">
       <Link href={`/products/${product.slug}`} className="block">
         <div className="aspect-square w-full bg-well flex items-center justify-center overflow-hidden">
-          {product.images && product.images.length > 0 ? (
+          {product.images && product.images.length > 0 && !imgFailed ? (
             <img
               src={product.images[0].storageKey}
               alt={product.images[0].altText || product.name}
+              onError={() => setImgFailed(true)}
               className="w-full h-full object-cover group-hover:scale-[1.03] transition-transform duration-300 ease-craft"
             />
           ) : (
