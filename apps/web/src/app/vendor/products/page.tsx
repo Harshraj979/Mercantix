@@ -8,15 +8,9 @@ import {
   Package,
   Plus,
   Search,
-  Filter,
   Trash2,
-  Edit3,
-  CheckCircle,
-  XCircle,
   Loader2,
-  AlertCircle,
-  Tag,
-  Layers,
+  X,
 } from 'lucide-react';
 
 export default function VendorProductsPage() {
@@ -29,7 +23,6 @@ export default function VendorProductsPage() {
   const [submitting, setSubmitting] = useState(false);
   const [feedback, setFeedback] = useState<{ text: string; type: 'success' | 'error' } | null>(null);
 
-  // New product form state
   const [name, setName] = useState('');
   const [categoryId, setCategoryId] = useState('');
   const [price, setPrice] = useState('');
@@ -117,9 +110,8 @@ export default function VendorProductsPage() {
         }),
       });
 
-      setFeedback({ text: 'Product created successfully!', type: 'success' });
+      setFeedback({ text: 'Product created.', type: 'success' });
       setIsModalOpen(false);
-      // Reset form
       setName('');
       setPrice('');
       setDescription('');
@@ -152,7 +144,7 @@ export default function VendorProductsPage() {
   };
 
   const handleDeleteProduct = async (productId: string) => {
-    if (!confirm('Are you sure you want to remove this product listing?')) return;
+    if (!confirm('Remove this product listing?')) return;
     if (!accessToken) return;
     try {
       await apiClient(`/products/${productId}`, {
@@ -173,83 +165,80 @@ export default function VendorProductsPage() {
 
   return (
     <div className="space-y-6">
-      {/* Header */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
-          <h1 className="text-2xl font-display font-bold text-ink tracking-tight">Product Catalog & Stock</h1>
-          <p className="text-sm text-ink-muted mt-1">
-            Manage your store inventory, SKU pricing, and visibility status.
+          <h1 className="font-display text-[28px] font-bold text-ink tracking-tight">Products & stock</h1>
+          <p className="text-[13px] text-ink-secondary mt-0.5">
+            Manage store listings, pricing, and availability
           </p>
         </div>
         <button
           onClick={() => setIsModalOpen(true)}
-          className="px-4 py-2.5 bg-accent hover:bg-accent-hover text-white font-bold rounded-xl text-xs flex items-center gap-2  transition"
+          className="h-9 px-4 bg-accent hover:bg-accent-hover text-white font-medium rounded-lg text-[13px] inline-flex items-center gap-1.5 transition-colors self-start sm:self-auto"
         >
-          <Plus className="h-4 w-4" />
-          <span>New Product</span>
+          <Plus className="h-4 w-4" strokeWidth={1.75} />
+          <span>New product</span>
         </button>
       </div>
 
       {feedback && (
         <div
-          className={`p-3 rounded-xl text-xs font-semibold ${
+          className={`p-3 rounded-xl text-[13px] font-medium border ${
             feedback.type === 'success'
-              ? 'bg-emerald-100 text-emerald-800'
-              : 'bg-rose-100 text-rose-800'
+              ? 'bg-ok/10 text-ok border-ok/20'
+              : 'bg-danger/10 text-danger border-danger/20'
           }`}
         >
           {feedback.text}
         </div>
       )}
 
-      {/* Filter Bar */}
-      <div className="bg-surface p-4 rounded-2xl border border-edge/80  flex flex-col sm:flex-row items-center justify-between gap-3">
+      <div className="bg-surface p-3.5 rounded-xl border border-edge flex flex-col sm:flex-row items-center justify-between gap-3">
         <div className="relative w-full sm:w-72">
-          <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-ink-muted" />
+          <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-ink-muted" strokeWidth={1.5} />
           <input
             type="text"
             value={searchTerm}
             onChange={(e) => setSearchTerm(e.target.value)}
-            placeholder="Search products by title or category..."
-            className="w-full pl-9 pr-3 py-2 text-xs rounded-xl border border-edge focus:outline-none focus:ring-2 focus:border-ink"
+            placeholder="Search listings"
+            className="w-full h-9 pl-9 pr-3 text-[13px] bg-canvas rounded-lg border border-edge text-ink placeholder:text-ink-muted focus:outline-none focus:border-ink"
           />
         </div>
-        <div className="text-xs text-ink-muted font-medium">
-          Showing {filteredProducts.length} of {products.length} products
+        <div className="font-mono text-[12px] text-ink-muted">
+          {filteredProducts.length} / {products.length} products
         </div>
       </div>
 
-      {/* Product Table */}
-      <div className="bg-surface rounded-2xl border border-edge/80  overflow-hidden">
+      <div className="bg-surface rounded-2xl border border-edge overflow-hidden">
         {loading ? (
           <div className="flex items-center justify-center p-16">
             <Loader2 className="h-6 w-6 animate-spin text-accent" />
           </div>
         ) : filteredProducts.length === 0 ? (
-          <div className="p-16 text-center text-ink-muted text-sm">
-            <Package className="h-10 w-10 mx-auto mb-3 opacity-30" />
-            <p className="font-semibold text-ink-secondary">No products found</p>
-            <p className="text-xs text-ink-muted mt-1">
-              {searchTerm ? 'Try adjusting your search query.' : 'Click "New Product" to add your first item.'}
+          <div className="p-16 text-center text-ink-muted text-[13px]">
+            <Package className="h-9 w-9 mx-auto mb-3 opacity-30" strokeWidth={1.5} />
+            <p className="font-medium text-ink">No products found</p>
+            <p className="text-[12px] text-ink-muted mt-1">
+              {searchTerm ? 'Try adjusting your search query.' : 'Click "New product" to add your first item.'}
             </p>
           </div>
         ) : (
           <div className="overflow-x-auto">
-            <table className="w-full text-left text-xs">
-              <thead className="bg-canvas border-b border-edge text-ink-muted uppercase font-semibold">
+            <table className="w-full text-left text-[13px]">
+              <thead className="bg-canvas border-b border-edge text-ink-muted text-[12px] font-medium">
                 <tr>
-                  <th className="px-6 py-3.5">Product</th>
-                  <th className="px-6 py-3.5">Category</th>
-                  <th className="px-6 py-3.5">Price</th>
-                  <th className="px-6 py-3.5">Inventory</th>
-                  <th className="px-6 py-3.5">Status</th>
-                  <th className="px-6 py-3.5 text-right">Actions</th>
+                  <th className="px-5 py-3">Product</th>
+                  <th className="px-5 py-3">Category</th>
+                  <th className="px-5 py-3">Price</th>
+                  <th className="px-5 py-3">Stock</th>
+                  <th className="px-5 py-3">Status</th>
+                  <th className="px-5 py-3 text-right">Action</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-edge">
                 {filteredProducts.map((product) => (
-                  <tr key={product.id} className="hover:bg-canvas/60 transition">
-                    <td className="px-6 py-4">
+                  <tr key={product.id} className="hover:bg-canvas/70 transition-colors">
+                    <td className="px-5 py-3.5">
                       <div className="flex items-center gap-3">
                         <div className="h-10 w-10 rounded-lg bg-well border border-edge flex items-center justify-center overflow-hidden flex-shrink-0">
                           {product.images && product.images[0] ? (
@@ -259,49 +248,45 @@ export default function VendorProductsPage() {
                               className="h-full w-full object-cover"
                             />
                           ) : (
-                            <Package className="h-5 w-5 text-ink-muted" />
+                            <Package className="h-4 w-4 text-ink-muted" strokeWidth={1.5} />
                           )}
                         </div>
-                        <div>
-                          <p className="font-bold text-ink line-clamp-1">{product.name}</p>
+                        <div className="min-w-0">
+                          <p className="font-medium text-ink line-clamp-1">{product.name}</p>
                           <p className="text-[11px] text-ink-muted font-mono">/{product.slug}</p>
                         </div>
                       </div>
                     </td>
-                    <td className="px-6 py-4 text-ink-secondary">
+                    <td className="px-5 py-3.5 text-ink-secondary">
                       {product.categoryName || 'General'}
                     </td>
-                    <td className="px-6 py-4 font-bold text-ink">
+                    <td className="px-5 py-3.5 font-mono font-medium text-ink tabular-nums">
                       ₹{Number(product.price).toLocaleString('en-IN', { minimumFractionDigits: 2 })}
                     </td>
-                    <td className="px-6 py-4">
-                      <span className="font-semibold text-ink-secondary">
-                        {product.availableQuantity ?? 0} in stock
-                      </span>
+                    <td className="px-5 py-3.5 font-mono text-[12px] text-ink-secondary tabular-nums">
+                      {product.availableQuantity ?? 0} in stock
                     </td>
-                    <td className="px-6 py-4">
+                    <td className="px-5 py-3.5">
                       <button
                         onClick={() => handleToggleStatus(product)}
-                        className={`px-2.5 py-1 rounded-full text-[10px] font-bold border transition ${
+                        className={`px-2.5 py-0.5 rounded-md text-[11px] font-mono border transition-colors ${
                           product.status === ProductStatus.ACTIVE
-                            ? 'bg-emerald-50 text-emerald-700 border-emerald-200 hover:bg-emerald-100'
-                            : 'bg-well text-ink-secondary border-edge hover:bg-slate-200'
+                            ? 'bg-ok/10 text-ok border-ok/20 hover:bg-ok/20'
+                            : 'bg-well text-ink-secondary border-edge hover:border-ink/30'
                         }`}
                         title="Click to toggle status"
                       >
                         {product.status}
                       </button>
                     </td>
-                    <td className="px-6 py-4 text-right">
-                      <div className="flex items-center justify-end gap-2">
-                        <button
-                          onClick={() => handleDeleteProduct(product.id)}
-                          className="p-1.5 rounded-lg text-ink-muted hover:text-rose-600 hover:bg-rose-50 transition"
-                          title="Delete Listing"
-                        >
-                          <Trash2 className="h-4 w-4" />
-                        </button>
-                      </div>
+                    <td className="px-5 py-3.5 text-right">
+                      <button
+                        onClick={() => handleDeleteProduct(product.id)}
+                        className="p-1.5 rounded-lg text-ink-muted hover:text-danger hover:bg-danger/10 transition-colors"
+                        title="Delete listing"
+                      >
+                        <Trash2 className="h-4 w-4" strokeWidth={1.5} />
+                      </button>
                     </td>
                   </tr>
                 ))}
@@ -311,41 +296,41 @@ export default function VendorProductsPage() {
         )}
       </div>
 
-      {/* New Product Modal */}
       {isModalOpen && (
-        <div className="fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4">
-          <div className="bg-surface rounded-2xl max-w-xl w-full p-6 shadow-2xl border border-edge max-h-[90vh] overflow-y-auto">
+        <div className="fixed inset-0 z-50 bg-ink/50 backdrop-blur-sm flex items-center justify-center p-4">
+          <div className="bg-surface rounded-2xl max-w-xl w-full p-6 border border-edge max-h-[90vh] overflow-y-auto">
             <div className="flex items-center justify-between pb-4 border-b border-edge">
-              <h2 className="text-base font-bold text-ink">Add New Marketplace Listing</h2>
+              <h2 className="font-display text-[18px] font-bold text-ink">New product listing</h2>
               <button
                 onClick={() => setIsModalOpen(false)}
-                className="text-ink-muted hover:text-ink-secondary"
+                className="p-1 text-ink-muted hover:text-ink rounded-lg"
+                aria-label="Close"
               >
-                ✕
+                <X className="h-4 w-4" strokeWidth={1.75} />
               </button>
             </div>
 
             <form onSubmit={handleCreateProduct} className="space-y-4 pt-4">
               <div>
-                <label className="block text-xs font-semibold text-ink-secondary mb-1">Product Name *</label>
+                <label className="block text-[12px] font-medium text-ink-secondary mb-1.5">Product name *</label>
                 <input
                   type="text"
                   required
                   value={name}
                   onChange={(e) => setName(e.target.value)}
-                  placeholder="e.g. Wireless Noise-Cancelling Headphones"
-                  className="w-full px-3 py-2 text-sm rounded-lg border border-edge focus:outline-none focus:ring-2 focus:border-ink"
+                  placeholder="Wireless Noise-Cancelling Headphones"
+                  className="w-full h-9 px-3 text-[13px] bg-canvas rounded-lg border border-edge text-ink focus:outline-none focus:border-ink"
                 />
               </div>
 
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <div>
-                  <label className="block text-xs font-semibold text-ink-secondary mb-1">Category *</label>
+                  <label className="block text-[12px] font-medium text-ink-secondary mb-1.5">Category *</label>
                   <select
                     value={categoryId}
                     onChange={(e) => setCategoryId(e.target.value)}
                     required
-                    className="w-full px-3 py-2 text-sm rounded-lg border border-edge focus:outline-none focus:ring-2 focus:border-ink"
+                    className="w-full h-9 px-3 text-[13px] bg-canvas rounded-lg border border-edge text-ink focus:outline-none focus:border-ink"
                   >
                     {categories.map((c) => (
                       <option key={c.id} value={c.id}>
@@ -356,7 +341,7 @@ export default function VendorProductsPage() {
                 </div>
 
                 <div>
-                  <label className="block text-xs font-semibold text-ink-secondary mb-1">Selling Price (₹) *</label>
+                  <label className="block text-[12px] font-medium text-ink-secondary mb-1.5">Price (₹) *</label>
                   <input
                     type="number"
                     step="0.01"
@@ -365,14 +350,14 @@ export default function VendorProductsPage() {
                     value={price}
                     onChange={(e) => setPrice(e.target.value)}
                     placeholder="1999.00"
-                    className="w-full px-3 py-2 text-sm rounded-lg border border-edge focus:outline-none focus:ring-2 focus:border-ink"
+                    className="w-full h-9 px-3 text-[13px] bg-canvas rounded-lg border border-edge text-ink focus:outline-none focus:border-ink"
                   />
                 </div>
               </div>
 
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <div>
-                  <label className="block text-xs font-semibold text-ink-secondary mb-1">Initial Stock Count *</label>
+                  <label className="block text-[12px] font-medium text-ink-secondary mb-1.5">Initial stock *</label>
                   <input
                     type="number"
                     min="0"
@@ -380,15 +365,15 @@ export default function VendorProductsPage() {
                     value={stock}
                     onChange={(e) => setStock(e.target.value)}
                     placeholder="50"
-                    className="w-full px-3 py-2 text-sm rounded-lg border border-edge focus:outline-none focus:ring-2 focus:border-ink"
+                    className="w-full h-9 px-3 text-[13px] bg-canvas rounded-lg border border-edge text-ink focus:outline-none focus:border-ink"
                   />
                 </div>
 
                 <div>
-                  <label className="block text-xs font-semibold text-ink-secondary mb-1">Product Image</label>
+                  <label className="block text-[12px] font-medium text-ink-secondary mb-1.5">Product image</label>
                   <div className="flex items-center gap-2">
-                    <label className="px-3 py-2 text-xs font-semibold rounded-lg border border-edge bg-canvas hover:bg-well cursor-pointer whitespace-nowrap">
-                      {uploadingImage ? 'Uploading...' : 'Upload File'}
+                    <label className="h-9 px-3 inline-flex items-center text-[12px] font-medium rounded-lg border border-edge bg-canvas hover:bg-well text-ink cursor-pointer whitespace-nowrap">
+                      {uploadingImage ? 'Uploading...' : 'Upload'}
                       <input
                         type="file"
                         accept="image/jpeg,image/png,image/webp,image/gif"
@@ -401,8 +386,8 @@ export default function VendorProductsPage() {
                       type="text"
                       value={imageKey}
                       onChange={(e) => setImageKey(e.target.value)}
-                      placeholder="or paste image URL"
-                      className="w-full px-3 py-2 text-sm rounded-lg border border-edge focus:outline-none focus:ring-2 focus:border-ink"
+                      placeholder="or image URL"
+                      className="w-full h-9 px-3 text-[13px] bg-canvas rounded-lg border border-edge text-ink focus:outline-none focus:border-ink"
                     />
                   </div>
                   {imageKey && (
@@ -416,41 +401,41 @@ export default function VendorProductsPage() {
               </div>
 
               <div>
-                <label className="block text-xs font-semibold text-ink-secondary mb-1">Tags (comma-separated)</label>
+                <label className="block text-[12px] font-medium text-ink-secondary mb-1.5">Tags (comma-separated)</label>
                 <input
                   type="text"
                   value={tagsInput}
                   onChange={(e) => setTagsInput(e.target.value)}
-                  placeholder="audio, bluetooth, anc, electronics"
-                  className="w-full px-3 py-2 text-sm rounded-lg border border-edge focus:outline-none focus:ring-2 focus:border-ink"
+                  placeholder="audio, bluetooth, anc"
+                  className="w-full h-9 px-3 text-[13px] bg-canvas rounded-lg border border-edge text-ink focus:outline-none focus:border-ink"
                 />
               </div>
 
               <div>
-                <label className="block text-xs font-semibold text-ink-secondary mb-1">Product Description</label>
+                <label className="block text-[12px] font-medium text-ink-secondary mb-1.5">Description</label>
                 <textarea
                   rows={3}
                   value={description}
                   onChange={(e) => setDescription(e.target.value)}
-                  placeholder="Highlight key specs, materials, warranty, and package contents..."
-                  className="w-full px-3 py-2 text-sm rounded-lg border border-edge focus:outline-none focus:ring-2 focus:border-ink"
+                  placeholder="Key specs, materials, and what's in the box"
+                  className="w-full p-3 text-[13px] bg-canvas rounded-lg border border-edge text-ink focus:outline-none focus:border-ink"
                 />
               </div>
 
-              <div className="flex items-center justify-end gap-3 pt-4 border-t border-edge">
+              <div className="flex items-center justify-end gap-2.5 pt-4 border-t border-edge">
                 <button
                   type="button"
                   onClick={() => setIsModalOpen(false)}
-                  className="px-4 py-2 text-xs font-bold text-ink-secondary hover:bg-well rounded-lg transition"
+                  className="px-4 h-9 text-[13px] font-medium text-ink-secondary hover:bg-well rounded-lg transition-colors"
                 >
                   Cancel
                 </button>
                 <button
                   type="submit"
                   disabled={submitting}
-                  className="px-5 py-2.5 bg-accent hover:bg-accent-hover text-white text-xs font-bold rounded-xl  transition"
+                  className="px-5 h-9 bg-accent hover:bg-accent-hover text-white text-[13px] font-medium rounded-lg transition-colors"
                 >
-                  {submitting ? 'Creating...' : 'Publish Listing'}
+                  {submitting ? 'Saving...' : 'Publish listing'}
                 </button>
               </div>
             </form>

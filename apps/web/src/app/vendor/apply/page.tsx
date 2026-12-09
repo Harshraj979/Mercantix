@@ -24,18 +24,15 @@ export default function VendorApplyPage() {
   const [submitting, setSubmitting] = useState(false);
   const [message, setMessage] = useState<{ text: string; type: 'success' | 'error' } | null>(null);
 
-  // Form states
   const [storeName, setStoreName] = useState('');
   const [slug, setSlug] = useState('');
   const [description, setDescription] = useState('');
 
-  // Bank Form
   const [accountHolder, setAccountHolder] = useState('');
   const [bankName, setBankName] = useState('');
   const [accountNumber, setAccountNumber] = useState('');
   const [ifscCode, setIfscCode] = useState('');
 
-  // Document registration
   const [docType, setDocType] = useState('PAN_CARD');
   const [storageKey, setStorageKey] = useState('');
 
@@ -78,7 +75,7 @@ export default function VendorApplyPage() {
         body: JSON.stringify({ storeName, slug: slug || undefined, description }),
       });
       setVendor(created);
-      setMessage({ text: 'Store profile registered successfully!', type: 'success' });
+      setMessage({ text: 'Store profile created.', type: 'success' });
     } catch (err: any) {
       setMessage({ text: err?.message || 'Failed to create store', type: 'error' });
     } finally {
@@ -98,7 +95,7 @@ export default function VendorApplyPage() {
         body: JSON.stringify({ accountHolder, bankName, accountNumber, ifscCode }),
       });
       await fetchProfile();
-      setMessage({ text: 'Payout bank account saved successfully!', type: 'success' });
+      setMessage({ text: 'Payout bank account saved.', type: 'success' });
     } catch (err: any) {
       setMessage({ text: err?.message || 'Failed to save bank account', type: 'error' });
     } finally {
@@ -119,7 +116,7 @@ export default function VendorApplyPage() {
       });
       setStorageKey('');
       await fetchProfile();
-      setMessage({ text: 'KYC Document submitted!', type: 'success' });
+      setMessage({ text: 'KYC document submitted.', type: 'success' });
     } catch (err: any) {
       setMessage({ text: err?.message || 'Failed to register document', type: 'error' });
     } finally {
@@ -137,7 +134,7 @@ export default function VendorApplyPage() {
         token: accessToken,
       });
       setVendor(updated);
-      setMessage({ text: 'Application submitted for admin review!', type: 'success' });
+      setMessage({ text: 'Application submitted for review.', type: 'success' });
     } catch (err: any) {
       setMessage({ text: err?.message || 'Submission failed. Ensure bank and KYC docs are added.', type: 'error' });
     } finally {
@@ -154,51 +151,47 @@ export default function VendorApplyPage() {
   }
 
   return (
-    <div className="max-w-4xl mx-auto space-y-8">
-      {/* Header */}
+    <div className="space-y-6">
       <div>
-        <h1 className="text-2xl font-display font-bold text-ink tracking-tight">Merchant Onboarding & KYC</h1>
-        <p className="text-sm text-ink-muted mt-1">
-          Complete your business verification and payout banking setup to sell on Mercantix.
+        <h1 className="font-display text-[28px] font-bold text-ink tracking-tight">Store & KYC</h1>
+        <p className="text-[13px] text-ink-secondary mt-0.5">
+          Set up your storefront details, payout account, and verification documents
         </p>
       </div>
 
-      {/* Status banner */}
       {vendor && (
         <div
-          className={`p-4 rounded-xl border flex items-center justify-between ${
+          className={`p-4 rounded-xl border flex flex-col sm:flex-row sm:items-center justify-between gap-3 ${
             vendor.status === 'APPROVED'
-              ? 'bg-emerald-50 border-emerald-200 text-emerald-800'
-              : vendor.status === 'UNDER_REVIEW'
-              ? 'bg-amber-50 border-amber-200 text-amber-800'
+              ? 'bg-ok/10 border-ok/20 text-ink'
               : vendor.status === 'REJECTED'
-              ? 'bg-rose-50 border-rose-200 text-rose-800'
-              : 'bg-blue-50 border-blue-200 text-blue-800'
+              ? 'bg-danger/10 border-danger/20 text-ink'
+              : 'bg-warn/10 border-warn/20 text-ink'
           }`}
         >
-          <div className="flex items-center gap-3">
+          <div className="flex items-start gap-3">
             {vendor.status === 'APPROVED' ? (
-              <CheckCircle className="h-5 w-5 text-emerald-600" />
+              <CheckCircle className="h-5 w-5 text-ok flex-shrink-0 mt-0.5" strokeWidth={1.5} />
             ) : (
-              <AlertCircle className="h-5 w-5 text-amber-600" />
+              <AlertCircle className="h-5 w-5 text-warn flex-shrink-0 mt-0.5" strokeWidth={1.5} />
             )}
             <div>
-              <p className="text-sm font-bold">Current Status: {vendor.status}</p>
-              <p className="text-xs opacity-90">
+              <p className="text-[13px] font-semibold">Status: {vendor.status}</p>
+              <p className="text-[12px] text-ink-secondary mt-0.5">
                 {vendor.status === 'APPROVED'
-                  ? 'Your store is active and verified to list products and fulfill orders.'
+                  ? 'Your store is active and ready to sell.'
                   : vendor.status === 'UNDER_REVIEW'
-                  ? 'Your application is being reviewed by the Mercantix compliance team.'
-                  : 'Please complete all steps below and submit for verification.'}
+                  ? 'Your application is being reviewed.'
+                  : 'Complete all steps below and submit for review.'}
               </p>
             </div>
           </div>
           {vendor.status === 'APPROVED' && (
             <button
               onClick={() => router.push('/vendor/dashboard')}
-              className="px-4 py-2 bg-emerald-600 text-white rounded-lg text-xs font-bold hover:bg-emerald-700 transition"
+              className="px-4 h-9 bg-ok text-white rounded-lg text-[12px] font-medium flex-shrink-0"
             >
-              Open Dashboard
+              Open overview
             </button>
           )}
         </div>
@@ -206,32 +199,32 @@ export default function VendorApplyPage() {
 
       {message && (
         <div
-          className={`p-3 rounded-xl text-xs font-semibold ${
+          className={`p-3 rounded-xl text-[13px] font-medium border ${
             message.type === 'success'
-              ? 'bg-emerald-100 text-emerald-800'
-              : 'bg-rose-100 text-rose-800'
+              ? 'bg-ok/10 text-ok border-ok/20'
+              : 'bg-danger/10 text-danger border-danger/20'
           }`}
         >
           {message.text}
         </div>
       )}
 
-      {/* Step 1: Store Information */}
-      <div className="bg-surface rounded-2xl border border-edge/80 p-6 ">
-        <div className="flex items-center gap-3 mb-6">
-          <div className="h-9 w-9 rounded-xl bg-blue-50 text-accent flex items-center justify-center font-bold">
-            <Store className="h-5 w-5" />
+      {/* Step 1: Store Details */}
+      <div className="bg-surface rounded-2xl border border-edge p-6">
+        <div className="flex items-center gap-3 mb-5">
+          <div className="h-9 w-9 rounded-lg bg-well text-ink flex items-center justify-center">
+            <Store className="h-4 w-4" strokeWidth={1.5} />
           </div>
           <div>
-            <h2 className="text-base font-bold text-ink">Step 1: Store Details</h2>
-            <p className="text-xs text-ink-muted">Provide the public name and branding for your storefront.</p>
+            <h2 className="font-display text-[17px] font-bold text-ink">1. Store details</h2>
+            <p className="text-[12px] text-ink-muted">Public name and description for your shop</p>
           </div>
         </div>
 
         <form onSubmit={handleCreateStore} className="space-y-4">
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
             <div>
-              <label className="block text-xs font-semibold text-ink-secondary mb-1">Store Name *</label>
+              <label className="block text-[12px] font-medium text-ink-secondary mb-1.5">Store name *</label>
               <input
                 type="text"
                 required
@@ -241,31 +234,31 @@ export default function VendorApplyPage() {
                   if (!slug) setSlug(e.target.value.toLowerCase().replace(/[^a-z0-9]+/g, '-'));
                 }}
                 disabled={Boolean(vendor)}
-                className="w-full px-3 py-2 text-sm rounded-lg border border-edge focus:outline-none focus:ring-2 focus:border-ink disabled:bg-canvas"
-                placeholder="e.g. Apex Electronics"
+                className="w-full h-9 px-3 text-[13px] bg-canvas rounded-lg border border-edge text-ink focus:outline-none focus:border-ink disabled:opacity-60"
+                placeholder="Apex Electronics"
               />
             </div>
             <div>
-              <label className="block text-xs font-semibold text-ink-secondary mb-1">Store Slug (URL Identifier)</label>
+              <label className="block text-[12px] font-medium text-ink-secondary mb-1.5">Store URL slug</label>
               <input
                 type="text"
                 value={slug}
                 onChange={(e) => setSlug(e.target.value)}
                 disabled={Boolean(vendor)}
-                className="w-full px-3 py-2 text-sm rounded-lg border border-edge focus:outline-none focus:ring-2 focus:border-ink disabled:bg-canvas"
+                className="w-full h-9 px-3 text-[13px] font-mono bg-canvas rounded-lg border border-edge text-ink focus:outline-none focus:border-ink disabled:opacity-60"
                 placeholder="apex-electronics"
               />
             </div>
           </div>
           <div>
-            <label className="block text-xs font-semibold text-ink-secondary mb-1">Description / Tagline</label>
+            <label className="block text-[12px] font-medium text-ink-secondary mb-1.5">Description</label>
             <textarea
               rows={3}
               value={description}
               onChange={(e) => setDescription(e.target.value)}
               disabled={vendor?.status === 'UNDER_REVIEW'}
-              className="w-full px-3 py-2 text-sm rounded-lg border border-edge focus:outline-none focus:ring-2 focus:border-ink disabled:bg-canvas"
-              placeholder="Tell buyers about your product specialty and quality guarantees..."
+              className="w-full p-3 text-[13px] bg-canvas rounded-lg border border-edge text-ink focus:outline-none focus:border-ink disabled:opacity-60"
+              placeholder="What your store makes or curates"
             />
           </div>
 
@@ -273,73 +266,73 @@ export default function VendorApplyPage() {
             <button
               type="submit"
               disabled={submitting}
-              className="px-5 py-2.5 bg-accent text-white rounded-xl text-xs font-bold hover:bg-accent-hover transition"
+              className="px-5 h-9 bg-accent hover:bg-accent-hover text-white rounded-lg text-[13px] font-medium transition-colors"
             >
-              {submitting ? 'Registering...' : 'Register Store Profile'}
+              {submitting ? 'Saving...' : 'Create store'}
             </button>
           )}
         </form>
       </div>
 
       {/* Step 2: Payout Bank Account */}
-      <div className="bg-surface rounded-2xl border border-edge/80 p-6 ">
-        <div className="flex items-center gap-3 mb-6">
-          <div className="h-9 w-9 rounded-xl bg-purple-50 text-purple-600 flex items-center justify-center font-bold">
-            <Building2 className="h-5 w-5" />
+      <div className="bg-surface rounded-2xl border border-edge p-6">
+        <div className="flex items-center gap-3 mb-5">
+          <div className="h-9 w-9 rounded-lg bg-well text-ink flex items-center justify-center">
+            <Building2 className="h-4 w-4" strokeWidth={1.5} />
           </div>
           <div>
-            <h2 className="text-base font-bold text-ink">Step 2: Payout Bank Account</h2>
-            <p className="text-xs text-ink-muted">Earnings from order settlements are transferred to this account.</p>
+            <h2 className="font-display text-[17px] font-bold text-ink">2. Payout bank account</h2>
+            <p className="text-[12px] text-ink-muted">Where your sales settlements are deposited</p>
           </div>
         </div>
 
         <form onSubmit={handleSaveBank} className="space-y-4">
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
             <div>
-              <label className="block text-xs font-semibold text-ink-secondary mb-1">Account Holder Name *</label>
+              <label className="block text-[12px] font-medium text-ink-secondary mb-1.5">Account holder *</label>
               <input
                 type="text"
                 required
                 value={accountHolder}
                 onChange={(e) => setAccountHolder(e.target.value)}
                 disabled={!vendor || vendor.status === 'UNDER_REVIEW'}
-                className="w-full px-3 py-2 text-sm rounded-lg border border-edge focus:outline-none focus:ring-2 focus:border-ink disabled:bg-canvas"
-                placeholder="Full Legal Name / Entity Name"
+                className="w-full h-9 px-3 text-[13px] bg-canvas rounded-lg border border-edge text-ink focus:outline-none focus:border-ink disabled:opacity-60"
+                placeholder="Legal name or entity"
               />
             </div>
             <div>
-              <label className="block text-xs font-semibold text-ink-secondary mb-1">Bank Name *</label>
+              <label className="block text-[12px] font-medium text-ink-secondary mb-1.5">Bank name *</label>
               <input
                 type="text"
                 required
                 value={bankName}
                 onChange={(e) => setBankName(e.target.value)}
                 disabled={!vendor || vendor.status === 'UNDER_REVIEW'}
-                className="w-full px-3 py-2 text-sm rounded-lg border border-edge focus:outline-none focus:ring-2 focus:border-ink disabled:bg-canvas"
-                placeholder="e.g. HDFC Bank, ICICI Bank"
+                className="w-full h-9 px-3 text-[13px] bg-canvas rounded-lg border border-edge text-ink focus:outline-none focus:border-ink disabled:opacity-60"
+                placeholder="HDFC Bank"
               />
             </div>
             <div>
-              <label className="block text-xs font-semibold text-ink-secondary mb-1">Account Number *</label>
+              <label className="block text-[12px] font-medium text-ink-secondary mb-1.5">Account number *</label>
               <input
                 type="text"
                 required
                 value={accountNumber}
                 onChange={(e) => setAccountNumber(e.target.value)}
                 disabled={!vendor || vendor.status === 'UNDER_REVIEW'}
-                className="w-full px-3 py-2 text-sm rounded-lg border border-edge focus:outline-none focus:ring-2 focus:border-ink disabled:bg-canvas"
-                placeholder="Bank Account Number"
+                className="w-full h-9 px-3 text-[13px] font-mono bg-canvas rounded-lg border border-edge text-ink focus:outline-none focus:border-ink disabled:opacity-60"
+                placeholder="Account number"
               />
             </div>
             <div>
-              <label className="block text-xs font-semibold text-ink-secondary mb-1">IFSC / Routing Code *</label>
+              <label className="block text-[12px] font-medium text-ink-secondary mb-1.5">IFSC code *</label>
               <input
                 type="text"
                 required
                 value={ifscCode}
                 onChange={(e) => setIfscCode(e.target.value)}
                 disabled={!vendor || vendor.status === 'UNDER_REVIEW'}
-                className="w-full px-3 py-2 text-sm rounded-lg border border-edge focus:outline-none focus:ring-2 focus:border-ink disabled:bg-canvas"
+                className="w-full h-9 px-3 text-[13px] font-mono bg-canvas rounded-lg border border-edge text-ink focus:outline-none focus:border-ink disabled:opacity-60"
                 placeholder="HDFC0001234"
               />
             </div>
@@ -349,48 +342,47 @@ export default function VendorApplyPage() {
             <button
               type="submit"
               disabled={submitting}
-              className="px-5 py-2.5 bg-purple-600 text-white rounded-xl text-xs font-bold hover:bg-purple-700 transition"
+              className="px-5 h-9 bg-ink hover:bg-ink/90 text-surface rounded-lg text-[13px] font-medium transition-colors"
             >
-              {submitting ? 'Saving...' : 'Save Bank Details'}
+              {submitting ? 'Saving...' : 'Save bank details'}
             </button>
           )}
         </form>
       </div>
 
-      {/* Step 3: KYC Verification Documents */}
-      <div className="bg-surface rounded-2xl border border-edge/80 p-6 ">
-        <div className="flex items-center gap-3 mb-6">
-          <div className="h-9 w-9 rounded-xl bg-amber-50 text-amber-600 flex items-center justify-center font-bold">
-            <FileText className="h-5 w-5" />
+      {/* Step 3: Verification Documents */}
+      <div className="bg-surface rounded-2xl border border-edge p-6">
+        <div className="flex items-center gap-3 mb-5">
+          <div className="h-9 w-9 rounded-lg bg-well text-ink flex items-center justify-center">
+            <FileText className="h-4 w-4" strokeWidth={1.5} />
           </div>
           <div>
-            <h2 className="text-base font-bold text-ink">Step 3: Verification Documents</h2>
-            <p className="text-xs text-ink-muted">Upload regulatory identification and business license credentials.</p>
+            <h2 className="font-display text-[17px] font-bold text-ink">3. Verification documents</h2>
+            <p className="text-[12px] text-ink-muted">Tax and business identification credentials</p>
           </div>
         </div>
 
-        {/* Existing Documents List */}
         {vendor?.documents && vendor.documents.length > 0 && (
-          <div className="mb-6 space-y-2">
-            <p className="text-xs font-semibold text-ink-secondary">Registered Documents:</p>
+          <div className="mb-5 space-y-2">
+            <p className="text-[12px] font-medium text-ink-secondary">Submitted documents</p>
             <div className="space-y-2">
               {vendor.documents.map((doc) => (
                 <div
                   key={doc.id}
-                  className="flex items-center justify-between p-3 rounded-xl bg-canvas border border-edge text-xs"
+                  className="flex items-center justify-between p-3 rounded-xl bg-canvas border border-edge text-[12px]"
                 >
-                  <div className="flex items-center gap-2">
-                    <ShieldCheck className="h-4 w-4 text-accent" />
-                    <span className="font-semibold text-ink">{doc.documentType}</span>
-                    <span className="text-ink-muted font-mono">({doc.storageKey})</span>
+                  <div className="flex items-center gap-2 min-w-0">
+                    <ShieldCheck className="h-4 w-4 text-ink-secondary flex-shrink-0" strokeWidth={1.5} />
+                    <span className="font-medium text-ink">{doc.documentType}</span>
+                    <span className="text-ink-muted font-mono truncate">({doc.storageKey})</span>
                   </div>
                   <span
-                    className={`px-2 py-0.5 rounded-full font-semibold text-[10px] ${
+                    className={`px-2 py-0.5 rounded-md font-mono text-[10px] border flex-shrink-0 ${
                       doc.verificationStatus === 'VERIFIED'
-                        ? 'bg-emerald-100 text-emerald-800'
+                        ? 'bg-ok/10 text-ok border-ok/20'
                         : doc.verificationStatus === 'REJECTED'
-                        ? 'bg-rose-100 text-rose-800'
-                        : 'bg-amber-100 text-amber-800'
+                        ? 'bg-danger/10 text-danger border-danger/20'
+                        : 'bg-warn/10 text-warn border-warn/20'
                     }`}
                   >
                     {doc.verificationStatus}
@@ -405,27 +397,27 @@ export default function VendorApplyPage() {
           <form onSubmit={handleAddDocument} className="space-y-4">
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
               <div>
-                <label className="block text-xs font-semibold text-ink-secondary mb-1">Document Type *</label>
+                <label className="block text-[12px] font-medium text-ink-secondary mb-1.5">Document type *</label>
                 <select
                   value={docType}
                   onChange={(e) => setDocType(e.target.value)}
-                  className="w-full px-3 py-2 text-sm rounded-lg border border-edge focus:outline-none focus:ring-2 focus:border-ink"
+                  className="w-full h-9 px-3 text-[13px] bg-canvas rounded-lg border border-edge text-ink focus:outline-none focus:border-ink"
                 >
                   <option value="PAN_CARD">Permanent Account Number (PAN)</option>
                   <option value="GSTIN_CERTIFICATE">GSTIN Certificate</option>
                   <option value="INCORPORATION_CERTIFICATE">Certificate of Incorporation</option>
-                  <option value="PASSPORT_OR_ID">Government Issued Photo ID</option>
+                  <option value="PASSPORT_OR_ID">Government Photo ID</option>
                 </select>
               </div>
               <div>
-                <label className="block text-xs font-semibold text-ink-secondary mb-1">Document Reference / Storage Key *</label>
+                <label className="block text-[12px] font-medium text-ink-secondary mb-1.5">Document reference *</label>
                 <input
                   type="text"
                   required
                   value={storageKey}
                   onChange={(e) => setStorageKey(e.target.value)}
-                  className="w-full px-3 py-2 text-sm rounded-lg border border-edge focus:outline-none focus:ring-2 focus:border-ink"
-                  placeholder="e.g. s3://mercantix-kyc/pan-ABCDE1234F.pdf"
+                  className="w-full h-9 px-3 text-[13px] font-mono bg-canvas rounded-lg border border-edge text-ink focus:outline-none focus:border-ink"
+                  placeholder="s3://mercantix-kyc/pan-ABCDE1234F.pdf"
                 />
               </div>
             </div>
@@ -433,30 +425,29 @@ export default function VendorApplyPage() {
             <button
               type="submit"
               disabled={submitting}
-              className="px-5 py-2.5 bg-amber-600 text-white rounded-xl text-xs font-bold hover:bg-amber-700 transition"
+              className="px-5 h-9 bg-ink hover:bg-ink/90 text-surface rounded-lg text-[13px] font-medium transition-colors"
             >
-              {submitting ? 'Registering...' : 'Add KYC Document'}
+              {submitting ? 'Adding...' : 'Add document'}
             </button>
           </form>
         )}
       </div>
 
-      {/* Submission CTA */}
       {vendor && vendor.status === 'DRAFT' && (
-        <div className="p-6 rounded-2xl bg-ink text-white flex flex-col md:flex-row items-center justify-between gap-4 ">
+        <div className="p-6 rounded-2xl bg-ink text-surface flex flex-col md:flex-row items-start md:items-center justify-between gap-4">
           <div>
-            <h3 className="font-bold text-base">Ready for Marketplace Review?</h3>
-            <p className="text-xs text-surface/80 mt-1">
-              Once submitted, our compliance team reviews your documents within 24 business hours.
+            <h3 className="font-display text-[18px] font-bold">Ready to submit?</h3>
+            <p className="text-[13px] text-surface/75 mt-0.5">
+              Our team typically reviews store applications within 24 business hours.
             </p>
           </div>
           <button
             onClick={handleSubmitForReview}
             disabled={submitting}
-            className="px-6 py-3 bg-surface text-ink hover:bg-blue-50 font-bold rounded-xl text-sm flex items-center gap-2 shadow transition"
+            className="px-5 h-10 bg-accent hover:bg-accent-hover text-white font-medium rounded-lg text-[13px] inline-flex items-center gap-2 transition-colors flex-shrink-0"
           >
-            {submitting ? <Loader2 className="h-4 w-4 animate-spin" /> : <ArrowRight className="h-4 w-4" />}
-            <span>Submit Application</span>
+            {submitting ? <Loader2 className="h-4 w-4 animate-spin" /> : <ArrowRight className="h-4 w-4" strokeWidth={1.75} />}
+            <span>Submit application</span>
           </button>
         </div>
       )}

@@ -31,7 +31,7 @@ export default function RegisterPage() {
 
       setAuth(response.user, response.accessToken);
       if (role === RoleName.VENDOR) {
-        router.push('/vendor');
+        router.push('/vendor/apply');
       } else {
         router.push('/products');
       }
