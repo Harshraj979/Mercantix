@@ -24,6 +24,7 @@ export function Footer() {
             <h3 className="text-[13px] font-semibold text-ink mb-3">Shop</h3>
             <ul className="space-y-2 text-[13px] text-ink-secondary">
               <li><Link href="/products" className="hover:text-ink transition-colors duration-150 ease-craft">All products</Link></li>
+              <li><Link href="/orders" className="hover:text-ink transition-colors duration-150 ease-craft">Track orders</Link></li>
               <li><Link href="/cart" className="hover:text-ink transition-colors duration-150 ease-craft">Your bag</Link></li>
               <li><Link href="/checkout" className="hover:text-ink transition-colors duration-150 ease-craft">Checkout</Link></li>
             </ul>

@@ -59,6 +59,14 @@ export function Navbar() {
             >
               Shop
             </Link>
+            {isAuthenticated && (
+              <Link
+                href="/orders"
+                className="text-ink-secondary hover:text-ink transition-colors duration-150 ease-craft"
+              >
+                Orders
+              </Link>
+            )}
             <Link
               href="/vendor/dashboard"
               className="hidden sm:inline text-ink-secondary hover:text-ink transition-colors duration-150 ease-craft"

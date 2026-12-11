@@ -1,12 +1,14 @@
 'use client';
 
 import React, { Suspense, useEffect, useState } from 'react';
+import Link from 'next/link';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { useAuthStore } from '@/store/use-auth-store';
 import { useCartStore } from '@/store/use-cart-store';
 import { apiClient } from '@/lib/api-client';
 import {
   AddressResponse,
+  CouponValidationResponse,
   OrderResponse,
   PaymentInitiationResponse,
   PaymentDetailsResponse,
@@ -14,12 +16,19 @@ import {
 import {
   ShieldCheck,
   CreditCard,
+  Smartphone,
+  Building2,
+  Banknote,
   Truck,
   CheckCircle2,
   Loader2,
   AlertCircle,
   Plus,
+  X,
+  ArrowRight,
 } from 'lucide-react';
+
+type PaymentMethod = 'UPI' | 'CARD' | 'NETBANKING' | 'COD';
 
 function CheckoutContent() {
   const router = useRouter();
@@ -32,9 +41,29 @@ function CheckoutContent() {
   const [addresses, setAddresses] = useState<AddressResponse[]>([]);
   const [selectedAddressId, setSelectedAddressId] = useState<string>('');
   const [couponCode] = useState(initialCoupon);
+  const [couponDiscount, setCouponDiscount] = useState(0);
   const [isProcessing, setIsProcessing] = useState(false);
-  const [completedOrder, setCompletedOrder] = useState<OrderResponse | null>(null);
+  const [completedOrder, setCompletedOrder] = useState<{
+    order: OrderResponse;
+    paymentRef: string;
+    method: PaymentMethod;
+  } | null>(null);
   const [error, setError] = useState<string | null>(null);
+
+  // Payment method state
+  const [paymentMethod, setPaymentMethod] = useState<PaymentMethod>('UPI');
+  const [upiId, setUpiId] = useState('');
+  const [cardNumber, setCardNumber] = useState('');
+  const [cardExpiry, setCardExpiry] = useState('');
+  const [cardCvv, setCardCvv] = useState('');
+  const [netbank, setNetbank] = useState('HDFC Bank');
+
+  // Interactive test gateway modal (when live Razorpay keys are not configured)
+  const [gatewaySession, setGatewaySession] = useState<{
+    order: OrderResponse;
+    initiation: PaymentInitiationResponse;
+  } | null>(null);
+  const [verifyingGateway, setVerifyingGateway] = useState(false);
 
   const [isAddingAddress, setIsAddingAddress] = useState(false);
   const [newAddress, setNewAddress] = useState({
@@ -54,23 +83,27 @@ function CheckoutContent() {
 
     fetchCart(accessToken);
 
-    async function loadAddresses() {
-      try {
-        const res = await apiClient<AddressResponse[]>('/users/addresses', {
-          token: accessToken!,
-        });
+    apiClient<AddressResponse[]>('/users/addresses', { token: accessToken })
+      .then((res) => {
         setAddresses(res);
         const defaultAddr = res.find((a) => a.isDefault) || res[0];
-        if (defaultAddr) {
-          setSelectedAddressId(defaultAddr.id);
-        }
-      } catch {
-        // May have no addresses yet
-      }
-    }
-
-    loadAddresses();
+        if (defaultAddr) setSelectedAddressId(defaultAddr.id);
+      })
+      .catch(() => {});
   }, [accessToken, fetchCart, router]);
+
+  useEffect(() => {
+    if (!accessToken || !couponCode || !cart) return;
+    apiClient<CouponValidationResponse>('/coupons/validate', {
+      method: 'POST',
+      token: accessToken,
+      body: JSON.stringify({ code: couponCode, subtotal: cart.subtotal }),
+    })
+      .then((res) => {
+        if (res.isValid) setCouponDiscount(res.discountAmount);
+      })
+      .catch(() => {});
+  }, [accessToken, couponCode, cart]);
 
   const handleCreateAddress = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -91,6 +124,28 @@ function CheckoutContent() {
     }
   };
 
+  const finalizePayment = async (
+    order: OrderResponse,
+    providerReference: string,
+    razorpayPaymentId?: string,
+    signature?: string,
+  ) => {
+    if (!accessToken) return;
+    await apiClient<PaymentDetailsResponse>('/payments/verify', {
+      method: 'POST',
+      token: accessToken,
+      body: JSON.stringify({
+        orderId: order.id,
+        providerReference,
+        ...(razorpayPaymentId ? { razorpayPaymentId } : {}),
+        ...(signature ? { signature } : {}),
+      }),
+    });
+    await clearCart(accessToken);
+    setGatewaySession(null);
+    setCompletedOrder({ order, paymentRef: providerReference, method: paymentMethod });
+  };
+
   const handlePlaceOrder = async () => {
     if (!selectedAddressId) {
       setError('Please select or add a delivery address.');
@@ -100,37 +155,44 @@ function CheckoutContent() {
       setError('Your shopping bag is empty.');
       return;
     }
+    if (paymentMethod === 'UPI' && !upiId.trim().includes('@')) {
+      setError('Enter a valid UPI ID (e.g. name@upi).');
+      return;
+    }
+    if (paymentMethod === 'CARD' && cardNumber.replace(/\s+/g, '').length < 12) {
+      setError('Enter a valid card number.');
+      return;
+    }
     if (!accessToken) return;
 
     setIsProcessing(true);
     setError(null);
 
     try {
-      const idempotencyKey = crypto.randomUUID();
-
       const order = await apiClient<OrderResponse>('/orders/checkout', {
         method: 'POST',
         token: accessToken,
         body: JSON.stringify({
           shippingAddressId: selectedAddressId,
           couponCode: couponCode ? couponCode.trim().toUpperCase() : undefined,
-          idempotencyKey,
+          idempotencyKey: crypto.randomUUID(),
         }),
       });
 
-      const paymentAttemptKey = crypto.randomUUID();
-      const initiation = await apiClient<PaymentInitiationResponse>(
-        '/payments/initiate',
-        {
-          method: 'POST',
-          token: accessToken,
-          body: JSON.stringify({
-            orderId: order.id,
-            provider: 'RAZORPAY',
-            idempotencyKey: paymentAttemptKey,
-          }),
-        },
-      );
+      const initiation = await apiClient<PaymentInitiationResponse>('/payments/initiate', {
+        method: 'POST',
+        token: accessToken,
+        body: JSON.stringify({
+          orderId: order.id,
+          provider: paymentMethod === 'COD' ? 'COD' : 'RAZORPAY',
+          idempotencyKey: crypto.randomUUID(),
+        }),
+      });
+
+      if (paymentMethod === 'COD') {
+        await finalizePayment(order, initiation.providerReference, undefined, 'cod_confirmed');
+        return;
+      }
 
       if (initiation.metadata?.mode === 'razorpay' && initiation.metadata?.keyId) {
         await new Promise<void>((resolve, reject) => {
@@ -153,22 +215,18 @@ function CheckoutContent() {
                 razorpay_signature: string;
               }) => {
                 try {
-                  await apiClient<PaymentDetailsResponse>('/payments/verify', {
-                    method: 'POST',
-                    token: accessToken,
-                    body: JSON.stringify({
-                      orderId: order.id,
-                      providerReference: resp.razorpay_order_id,
-                      razorpayPaymentId: resp.razorpay_payment_id,
-                      signature: resp.razorpay_signature,
-                    }),
-                  });
+                  await finalizePayment(
+                    order,
+                    resp.razorpay_order_id,
+                    resp.razorpay_payment_id,
+                    resp.razorpay_signature,
+                  );
                   resolve();
                 } catch (err) {
                   reject(err);
                 }
               },
-              modal: { ondismiss: () => reject(new Error('Payment cancelled')) },
+              modal: { ondismiss: () => reject(new Error('Payment cancelled. Your order is saved in Orders.')) },
             });
             rzp.open();
           };
@@ -184,19 +242,9 @@ function CheckoutContent() {
           document.body.appendChild(script);
         });
       } else {
-        await apiClient<PaymentDetailsResponse>('/payments/verify', {
-          method: 'POST',
-          token: accessToken,
-          body: JSON.stringify({
-            orderId: order.id,
-            providerReference: initiation.providerReference,
-            signature: 'simulated_authorized_signature',
-          }),
-        });
+        // Open interactive gateway authorization modal instead of silently auto-approving
+        setGatewaySession({ order, initiation });
       }
-
-      await clearCart(accessToken);
-      setCompletedOrder(order);
     } catch (err: any) {
       setError(err?.message || 'Failed to complete order and payment');
     } finally {
@@ -204,7 +252,32 @@ function CheckoutContent() {
     }
   };
 
+  const handleConfirmGateway = async () => {
+    if (!gatewaySession) return;
+    setVerifyingGateway(true);
+    setError(null);
+    try {
+      await finalizePayment(
+        gatewaySession.order,
+        gatewaySession.initiation.providerReference,
+        undefined,
+        'gateway_authorized',
+      );
+    } catch (err: any) {
+      setError(err?.message || 'Payment authorization failed');
+      setGatewaySession(null);
+    } finally {
+      setVerifyingGateway(false);
+    }
+  };
+
+  const handleCancelGateway = () => {
+    setGatewaySession(null);
+    setError('Payment cancelled. Your order is saved under Orders if you want to check its status.');
+  };
+
   if (completedOrder) {
+    const { order, paymentRef, method } = completedOrder;
     return (
       <div className="max-w-lg mx-auto py-12 text-center space-y-6 bg-surface p-8 sm:p-10 rounded-2xl border border-edge">
         <div className="h-14 w-14 bg-ok/10 text-ok rounded-full flex items-center justify-center mx-auto">
@@ -212,54 +285,82 @@ function CheckoutContent() {
         </div>
         <h1 className="font-display text-[28px] font-bold text-ink">Order confirmed</h1>
         <p className="text-[14px] text-ink-secondary">
-          Your payment went through and the seller is preparing your items for dispatch.
+          Your order has been placed and sent to the seller for packing and dispatch.
         </p>
 
         <div className="p-4 bg-canvas rounded-xl border border-edge text-left space-y-2 text-[13px]">
           <div className="flex justify-between">
             <span className="text-ink-muted">Order ID</span>
-            <span className="font-medium text-ink font-mono">{completedOrder.id}</span>
+            <span className="font-medium text-ink font-mono">ORD-{order.id.slice(0, 8).toUpperCase()}</span>
+          </div>
+          <div className="flex justify-between">
+            <span className="text-ink-muted">Payment method</span>
+            <span className="font-medium text-ink">{method}</span>
+          </div>
+          <div className="flex justify-between">
+            <span className="text-ink-muted">Transaction ref</span>
+            <span className="font-mono text-[12px] text-ink-secondary">{paymentRef}</span>
           </div>
           <div className="flex justify-between">
             <span className="text-ink-muted">Status</span>
             <span className="font-medium text-ok">Paid</span>
           </div>
-          <div className="flex justify-between">
+          <div className="flex justify-between pt-2 border-t border-edge">
             <span className="text-ink-muted">Total paid</span>
             <span className="font-mono font-medium text-ink tabular-nums">
-              ₹{Number(completedOrder.total).toLocaleString('en-IN', { minimumFractionDigits: 2 })}
+              ₹{Number(order.total).toLocaleString('en-IN', { minimumFractionDigits: 2 })}
             </span>
           </div>
         </div>
 
-        <button
-          onClick={() => router.push('/products')}
-          className="h-10 bg-accent hover:bg-accent-hover text-white text-[13px] font-medium px-6 rounded-lg transition-colors"
-        >
-          Continue shopping
-        </button>
+        <div className="flex flex-col sm:flex-row items-center justify-center gap-3">
+          <Link
+            href="/orders"
+            className="w-full sm:w-auto h-10 bg-accent hover:bg-accent-hover text-white text-[13px] font-medium px-6 rounded-lg inline-flex items-center justify-center gap-2 transition-colors"
+          >
+            <span>Track order</span>
+            <ArrowRight className="h-4 w-4" strokeWidth={1.75} />
+          </Link>
+          <Link
+            href="/products"
+            className="w-full sm:w-auto h-10 border border-edge bg-canvas hover:bg-well text-ink text-[13px] font-medium px-6 rounded-lg inline-flex items-center justify-center transition-colors"
+          >
+            Continue shopping
+          </Link>
+        </div>
       </div>
     );
   }
+
+  const subtotal = cart?.subtotal || 0;
+  const taxableSubtotal = Math.max(0, subtotal - couponDiscount);
+  const tax = Math.round(taxableSubtotal * 0.18 * 100) / 100;
+  const finalTotal = Math.round((taxableSubtotal + tax) * 100) / 100;
 
   return (
     <div className="space-y-8 max-w-5xl mx-auto">
       <div>
         <h1 className="font-display text-[30px] font-bold text-ink tracking-tight">Checkout</h1>
         <p className="text-ink-secondary text-[14px] mt-0.5">
-          Choose a delivery address and complete your order
+          Choose a delivery address and payment method
         </p>
       </div>
 
       {error && (
-        <div className="flex items-center gap-2 text-[13px] text-danger bg-danger/10 border border-danger/20 p-4 rounded-xl">
-          <AlertCircle className="h-4 w-4 flex-shrink-0" strokeWidth={1.5} />
-          <span>{error}</span>
+        <div className="flex items-center justify-between gap-3 text-[13px] text-danger bg-danger/10 border border-danger/20 p-4 rounded-xl">
+          <div className="flex items-center gap-2">
+            <AlertCircle className="h-4 w-4 flex-shrink-0" strokeWidth={1.5} />
+            <span>{error}</span>
+          </div>
+          <Link href="/orders" className="text-ink underline text-[12px] flex-shrink-0">
+            View orders
+          </Link>
         </div>
       )}
 
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-8 items-start">
         <div className="lg:col-span-2 space-y-6">
+          {/* Delivery Address */}
           <div className="bg-surface p-6 rounded-2xl border border-edge space-y-4">
             <div className="flex items-center justify-between">
               <h2 className="font-display text-[18px] font-bold text-ink flex items-center gap-2">
@@ -383,19 +484,119 @@ function CheckoutContent() {
             )}
           </div>
 
-          <div className="bg-surface p-6 rounded-2xl border border-edge space-y-3">
-            <h2 className="font-display text-[18px] font-bold text-ink flex items-center gap-2">
-              <CreditCard className="h-4 w-4 text-ink-secondary" strokeWidth={1.5} /> Payment method
-            </h2>
-            <div className="p-4 rounded-xl border border-edge bg-canvas flex items-center justify-between">
-              <span className="text-[13px] font-medium text-ink">
-                Razorpay · UPI, Cards & Netbanking
-              </span>
-              <span className="text-[11px] font-mono text-ok">INR</span>
+          {/* Payment Gateway Selector */}
+          <div className="bg-surface p-6 rounded-2xl border border-edge space-y-4">
+            <div className="flex items-center justify-between">
+              <h2 className="font-display text-[18px] font-bold text-ink flex items-center gap-2">
+                <CreditCard className="h-4 w-4 text-ink-secondary" strokeWidth={1.5} /> Payment method
+              </h2>
+              <span className="text-[11px] font-mono text-ink-muted">Razorpay Gateway · INR</span>
             </div>
+
+            <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
+              {(
+                [
+                  { id: 'UPI', label: 'UPI', icon: Smartphone },
+                  { id: 'CARD', label: 'Card', icon: CreditCard },
+                  { id: 'NETBANKING', label: 'Netbanking', icon: Building2 },
+                  { id: 'COD', label: 'Pay on delivery', icon: Banknote },
+                ] as const
+              ).map(({ id, label, icon: Icon }) => (
+                <button
+                  key={id}
+                  type="button"
+                  onClick={() => setPaymentMethod(id)}
+                  className={`p-3 rounded-xl border text-left flex flex-col gap-1.5 transition-colors ${
+                    paymentMethod === id
+                      ? 'border-ink bg-ink text-surface'
+                      : 'border-edge bg-canvas text-ink-secondary hover:border-ink/40'
+                  }`}
+                >
+                  <Icon className="h-4 w-4" strokeWidth={1.5} />
+                  <span className="text-[12px] font-medium">{label}</span>
+                </button>
+              ))}
+            </div>
+
+            {paymentMethod === 'UPI' && (
+              <div className="p-4 rounded-xl bg-canvas border border-edge space-y-2">
+                <label className="block text-[12px] font-medium text-ink-secondary">
+                  UPI ID (GPay, PhonePe, Paytm)
+                </label>
+                <input
+                  type="text"
+                  value={upiId}
+                  onChange={(e) => setUpiId(e.target.value)}
+                  placeholder="yourname@okaxis"
+                  className="w-full h-9 px-3 text-[13px] font-mono bg-surface border border-edge rounded-lg text-ink focus:outline-none focus:border-ink"
+                />
+              </div>
+            )}
+
+            {paymentMethod === 'CARD' && (
+              <div className="p-4 rounded-xl bg-canvas border border-edge space-y-3">
+                <div>
+                  <label className="block text-[12px] font-medium text-ink-secondary mb-1">Card number</label>
+                  <input
+                    type="text"
+                    value={cardNumber}
+                    onChange={(e) => setCardNumber(e.target.value)}
+                    placeholder="4242 4242 4242 4242"
+                    className="w-full h-9 px-3 text-[13px] font-mono bg-surface border border-edge rounded-lg text-ink focus:outline-none focus:border-ink"
+                  />
+                </div>
+                <div className="grid grid-cols-2 gap-3">
+                  <div>
+                    <label className="block text-[12px] font-medium text-ink-secondary mb-1">Expiry</label>
+                    <input
+                      type="text"
+                      value={cardExpiry}
+                      onChange={(e) => setCardExpiry(e.target.value)}
+                      placeholder="12/28"
+                      className="w-full h-9 px-3 text-[13px] font-mono bg-surface border border-edge rounded-lg text-ink focus:outline-none focus:border-ink"
+                    />
+                  </div>
+                  <div>
+                    <label className="block text-[12px] font-medium text-ink-secondary mb-1">CVV</label>
+                    <input
+                      type="password"
+                      maxLength={4}
+                      value={cardCvv}
+                      onChange={(e) => setCardCvv(e.target.value)}
+                      placeholder="123"
+                      className="w-full h-9 px-3 text-[13px] font-mono bg-surface border border-edge rounded-lg text-ink focus:outline-none focus:border-ink"
+                    />
+                  </div>
+                </div>
+              </div>
+            )}
+
+            {paymentMethod === 'NETBANKING' && (
+              <div className="p-4 rounded-xl bg-canvas border border-edge space-y-2">
+                <label className="block text-[12px] font-medium text-ink-secondary">Select bank</label>
+                <select
+                  value={netbank}
+                  onChange={(e) => setNetbank(e.target.value)}
+                  className="w-full h-9 px-3 text-[13px] bg-surface border border-edge rounded-lg text-ink focus:outline-none focus:border-ink"
+                >
+                  <option>HDFC Bank</option>
+                  <option>ICICI Bank</option>
+                  <option>State Bank of India</option>
+                  <option>Axis Bank</option>
+                  <option>Kotak Mahindra Bank</option>
+                </select>
+              </div>
+            )}
+
+            {paymentMethod === 'COD' && (
+              <div className="p-4 rounded-xl bg-canvas border border-edge text-[13px] text-ink-secondary">
+                Pay with cash or UPI when your order arrives at your doorstep.
+              </div>
+            )}
           </div>
         </div>
 
+        {/* Order Summary */}
         <div className="bg-surface p-6 rounded-2xl border border-edge space-y-5">
           <h2 className="font-display text-[18px] font-bold text-ink">Items</h2>
 
@@ -427,19 +628,22 @@ function CheckoutContent() {
           <div className="pt-4 border-t border-edge space-y-2 text-[13px] text-ink-secondary">
             <div className="flex justify-between">
               <span>Subtotal</span>
-              <span className="font-mono tabular-nums">₹{(cart?.subtotal || 0).toLocaleString('en-IN', { minimumFractionDigits: 2 })}</span>
+              <span className="font-mono tabular-nums">₹{subtotal.toLocaleString('en-IN', { minimumFractionDigits: 2 })}</span>
             </div>
+            {couponDiscount > 0 && (
+              <div className="flex justify-between text-ok font-medium">
+                <span>Discount</span>
+                <span className="font-mono tabular-nums">-₹{couponDiscount.toLocaleString('en-IN', { minimumFractionDigits: 2 })}</span>
+              </div>
+            )}
             <div className="flex justify-between">
               <span>Estimated GST (18%)</span>
-              <span className="font-mono tabular-nums">₹{Math.round((cart?.subtotal || 0) * 0.18 * 100) / 100}</span>
+              <span className="font-mono tabular-nums">₹{tax.toLocaleString('en-IN', { minimumFractionDigits: 2 })}</span>
             </div>
             <div className="flex justify-between text-ink text-[15px] font-semibold pt-2 border-t border-edge">
               <span>Total</span>
               <span className="font-mono tabular-nums">
-                ₹{(
-                  (cart?.subtotal || 0) +
-                  Math.round((cart?.subtotal || 0) * 0.18 * 100) / 100
-                ).toLocaleString('en-IN', { minimumFractionDigits: 2 })}
+                ₹{finalTotal.toLocaleString('en-IN', { minimumFractionDigits: 2 })}
               </span>
             </div>
           </div>
@@ -451,10 +655,12 @@ function CheckoutContent() {
           >
             {isProcessing ? (
               <>
-                <Loader2 className="h-4 w-4 animate-spin" /> Placing order...
+                <Loader2 className="h-4 w-4 animate-spin" /> Creating order...
               </>
+            ) : paymentMethod === 'COD' ? (
+              'Place order'
             ) : (
-              'Pay now'
+              `Proceed to pay ₹${finalTotal.toLocaleString('en-IN', { minimumFractionDigits: 2 })}`
             )}
           </button>
 
@@ -464,6 +670,77 @@ function CheckoutContent() {
           </div>
         </div>
       </div>
+
+      {/* Interactive Gateway Authorization Modal (Sandbox / Test Mode) */}
+      {gatewaySession && (
+        <div className="fixed inset-0 z-50 bg-ink/50 backdrop-blur-sm flex items-center justify-center p-4">
+          <div className="bg-surface rounded-2xl max-w-md w-full p-6 border border-edge space-y-5">
+            <div className="flex items-center justify-between pb-3 border-b border-edge">
+              <div>
+                <h2 className="font-display text-[18px] font-bold text-ink">Mercantix Payment Gateway</h2>
+                <p className="text-[12px] font-mono text-ink-muted">
+                  Ref: {gatewaySession.initiation.providerReference}
+                </p>
+              </div>
+              <button
+                onClick={handleCancelGateway}
+                className="p-1 text-ink-muted hover:text-ink rounded-lg"
+                aria-label="Cancel payment"
+              >
+                <X className="h-4 w-4" strokeWidth={1.75} />
+              </button>
+            </div>
+
+            <div className="p-4 bg-canvas rounded-xl border border-edge space-y-2 text-[13px]">
+              <div className="flex justify-between">
+                <span className="text-ink-muted">Order</span>
+                <span className="font-mono text-ink">
+                  ORD-{gatewaySession.order.id.slice(0, 8).toUpperCase()}
+                </span>
+              </div>
+              <div className="flex justify-between">
+                <span className="text-ink-muted">Method</span>
+                <span className="font-medium text-ink">
+                  {paymentMethod === 'UPI'
+                    ? `UPI (${upiId})`
+                    : paymentMethod === 'CARD'
+                    ? `Card •••• ${cardNumber.replace(/\s+/g, '').slice(-4)}`
+                    : netbank}
+                </span>
+              </div>
+              <div className="flex justify-between pt-2 border-t border-edge">
+                <span className="text-ink-muted">Payable amount</span>
+                <span className="font-mono text-[16px] font-semibold text-ink tabular-nums">
+                  ₹{Number(gatewaySession.initiation.amount).toLocaleString('en-IN', { minimumFractionDigits: 2 })}
+                </span>
+              </div>
+            </div>
+
+            <div className="flex flex-col gap-2.5">
+              <button
+                onClick={handleConfirmGateway}
+                disabled={verifyingGateway}
+                className="w-full h-11 bg-accent hover:bg-accent-hover text-white text-[14px] font-medium rounded-lg flex items-center justify-center gap-2 transition-colors"
+              >
+                {verifyingGateway ? (
+                  <>
+                    <Loader2 className="h-4 w-4 animate-spin" /> Authorizing payment...
+                  </>
+                ) : (
+                  `Authorize & pay ₹${Number(gatewaySession.initiation.amount).toLocaleString('en-IN', { minimumFractionDigits: 2 })}`
+                )}
+              </button>
+              <button
+                onClick={handleCancelGateway}
+                disabled={verifyingGateway}
+                className="w-full h-9 border border-edge bg-canvas hover:bg-well text-ink-secondary text-[13px] font-medium rounded-lg transition-colors"
+              >
+                Cancel payment
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 }
