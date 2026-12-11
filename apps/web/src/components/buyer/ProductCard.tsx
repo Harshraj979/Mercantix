@@ -2,6 +2,7 @@
 
 import React, { useState } from 'react';
 import Link from 'next/link';
+import { useRouter } from 'next/navigation';
 import { ShoppingBag, Check } from 'lucide-react';
 import { ProductResponse } from '@mercantix/contracts';
 import { useCartStore } from '@/store/use-cart-store';
@@ -12,8 +13,10 @@ interface ProductCardProps {
 }
 
 export function ProductCard({ product }: ProductCardProps) {
+  const router = useRouter();
   const [isAdding, setIsAdding] = useState(false);
   const [isAdded, setIsAdded] = useState(false);
+  const [addError, setAddError] = useState<string | null>(null);
   const [imgIdx, setImgIdx] = useState(0);
   const addItem = useCartStore((state) => state.addItem);
   const accessToken = useAuthStore((state) => state.accessToken);
@@ -21,17 +24,19 @@ export function ProductCard({ product }: ProductCardProps) {
   const handleAddToCart = async (e: React.MouseEvent) => {
     e.preventDefault();
     if (!accessToken) {
-      alert('Please sign in to add items to your bag.');
+      router.push('/login');
       return;
     }
 
     try {
       setIsAdding(true);
+      setAddError(null);
       await addItem(accessToken, product.id, 1);
       setIsAdded(true);
       setTimeout(() => setIsAdded(false), 1500);
     } catch (err: any) {
-      alert(err?.message || 'Failed to add item to bag');
+      setAddError(err?.message || 'Unable to add');
+      setTimeout(() => setAddError(null), 2500);
     } finally {
       setIsAdding(false);
     }
@@ -78,6 +83,8 @@ export function ProductCard({ product }: ProductCardProps) {
           className={`w-full h-9 px-3 rounded-lg text-[13px] font-medium flex items-center justify-center gap-2 transition-colors duration-150 ease-craft ${
             isAdded
               ? 'bg-ok text-white'
+              : addError
+              ? 'bg-danger/10 text-danger border border-danger/20'
               : 'bg-well text-ink hover:bg-ink hover:text-surface'
           }`}
         >
@@ -86,6 +93,8 @@ export function ProductCard({ product }: ProductCardProps) {
               <Check className="h-4 w-4" strokeWidth={1.75} />
               <span>Added</span>
             </>
+          ) : addError ? (
+            <span className="truncate text-[12px]">{addError}</span>
           ) : (
             <>
               <ShoppingBag className="h-4 w-4" strokeWidth={1.5} />
