@@ -25,11 +25,12 @@ export default function VendorLayout({
 }) {
   const pathname = usePathname();
   const router = useRouter();
-  const { user, accessToken, isAuthenticated } = useAuthStore();
+  const { user, accessToken, isAuthenticated, hasHydrated } = useAuthStore();
   const [vendor, setVendor] = useState<VendorResponse | null>(null);
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
+    if (!hasHydrated) return;
     if (!isAuthenticated && !accessToken) {
       router.push('/login');
       return;
@@ -50,7 +51,7 @@ export default function VendorLayout({
     }
 
     loadVendorProfile();
-  }, [isAuthenticated, accessToken, router]);
+  }, [hasHydrated, isAuthenticated, accessToken, router]);
 
   if (loading) {
     return (

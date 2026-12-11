@@ -34,9 +34,11 @@ function CheckoutContent() {
   const router = useRouter();
   const searchParams = useSearchParams();
   const initialCoupon = searchParams.get('coupon') || '';
+  const resumeOrderId = searchParams.get('orderId') || '';
 
-  const accessToken = useAuthStore((state) => state.accessToken);
+  const { accessToken, hasHydrated } = useAuthStore();
   const { cart, fetchCart, clearCart } = useCartStore();
+  const [resumedOrder, setResumedOrder] = useState<OrderResponse | null>(null);
 
   const [addresses, setAddresses] = useState<AddressResponse[]>([]);
   const [selectedAddressId, setSelectedAddressId] = useState<string>('');
@@ -76,12 +78,25 @@ function CheckoutContent() {
   });
 
   useEffect(() => {
+    if (!hasHydrated) return;
     if (!accessToken) {
       router.push('/login');
       return;
     }
 
-    fetchCart(accessToken);
+    if (resumeOrderId) {
+      apiClient<{ data: OrderResponse[] }>('/orders/me', { token: accessToken })
+        .then((res) => {
+          const found = res.data?.find(
+            (o) => o.id === resumeOrderId && o.status === 'PENDING_PAYMENT',
+          );
+          if (found) setResumedOrder(found);
+          else setError('Order not found or already paid.');
+        })
+        .catch(() => setError('Failed to load pending order.'));
+    } else {
+      fetchCart(accessToken);
+    }
 
     apiClient<AddressResponse[]>('/users/addresses', { token: accessToken })
       .then((res) => {
@@ -90,7 +105,7 @@ function CheckoutContent() {
         if (defaultAddr) setSelectedAddressId(defaultAddr.id);
       })
       .catch(() => {});
-  }, [accessToken, fetchCart, router]);
+  }, [hasHydrated, accessToken, fetchCart, router, resumeOrderId]);
 
   useEffect(() => {
     if (!accessToken || !couponCode || !cart) return;
@@ -147,13 +162,15 @@ function CheckoutContent() {
   };
 
   const handlePlaceOrder = async () => {
-    if (!selectedAddressId) {
-      setError('Please select or add a delivery address.');
-      return;
-    }
-    if (!cart || cart.items.length === 0) {
-      setError('Your shopping bag is empty.');
-      return;
+    if (!resumedOrder) {
+      if (!selectedAddressId) {
+        setError('Please select or add a delivery address.');
+        return;
+      }
+      if (!cart || cart.items.length === 0) {
+        setError('Your shopping bag is empty.');
+        return;
+      }
     }
     if (paymentMethod === 'UPI' && !upiId.trim().includes('@')) {
       setError('Enter a valid UPI ID (e.g. name@upi).');
@@ -169,15 +186,17 @@ function CheckoutContent() {
     setError(null);
 
     try {
-      const order = await apiClient<OrderResponse>('/orders/checkout', {
-        method: 'POST',
-        token: accessToken,
-        body: JSON.stringify({
-          shippingAddressId: selectedAddressId,
-          couponCode: couponCode ? couponCode.trim().toUpperCase() : undefined,
-          idempotencyKey: crypto.randomUUID(),
-        }),
-      });
+      const order =
+        resumedOrder ||
+        (await apiClient<OrderResponse>('/orders/checkout', {
+          method: 'POST',
+          token: accessToken,
+          body: JSON.stringify({
+            shippingAddressId: selectedAddressId,
+            couponCode: couponCode ? couponCode.trim().toUpperCase() : undefined,
+            idempotencyKey: crypto.randomUUID(),
+          }),
+        }));
 
       const initiation = await apiClient<PaymentInitiationResponse>('/payments/initiate', {
         method: 'POST',
@@ -332,10 +351,11 @@ function CheckoutContent() {
     );
   }
 
-  const subtotal = cart?.subtotal || 0;
-  const taxableSubtotal = Math.max(0, subtotal - couponDiscount);
-  const tax = Math.round(taxableSubtotal * 0.18 * 100) / 100;
-  const finalTotal = Math.round((taxableSubtotal + tax) * 100) / 100;
+  const subtotal = resumedOrder ? Number(resumedOrder.subtotal) : cart?.subtotal || 0;
+  const activeDiscount = resumedOrder ? Number(resumedOrder.couponDiscount) : couponDiscount;
+  const taxableSubtotal = Math.max(0, subtotal - activeDiscount);
+  const tax = resumedOrder ? Number(resumedOrder.tax) : Math.round(taxableSubtotal * 0.18 * 100) / 100;
+  const finalTotal = resumedOrder ? Number(resumedOrder.total) : Math.round((taxableSubtotal + tax) * 100) / 100;
 
   return (
     <div className="space-y-8 max-w-5xl mx-auto">
@@ -600,9 +620,9 @@ function CheckoutContent() {
         <div className="bg-surface p-6 rounded-2xl border border-edge space-y-5">
           <h2 className="font-display text-[18px] font-bold text-ink">Items</h2>
 
-          {cart && (
+          {(resumedOrder?.orderItems || cart?.items) && (
             <div className="space-y-3 divide-y divide-edge max-h-60 overflow-y-auto">
-              {cart.items.map((item) => (
+              {(resumedOrder ? resumedOrder.orderItems : cart!.items).map((item: any) => (
                 <div key={item.id} className="pt-2.5 first:pt-0 flex justify-between gap-3 text-[13px]">
                   <div className="min-w-0">
                     <span className="font-medium text-ink line-clamp-1">
@@ -630,10 +650,10 @@ function CheckoutContent() {
               <span>Subtotal</span>
               <span className="font-mono tabular-nums">₹{subtotal.toLocaleString('en-IN', { minimumFractionDigits: 2 })}</span>
             </div>
-            {couponDiscount > 0 && (
+            {activeDiscount > 0 && (
               <div className="flex justify-between text-ok font-medium">
                 <span>Discount</span>
-                <span className="font-mono tabular-nums">-₹{couponDiscount.toLocaleString('en-IN', { minimumFractionDigits: 2 })}</span>
+                <span className="font-mono tabular-nums">-₹{activeDiscount.toLocaleString('en-IN', { minimumFractionDigits: 2 })}</span>
               </div>
             )}
             <div className="flex justify-between">

@@ -1,8 +1,25 @@
 import { NextRequest, NextResponse } from 'next/server';
-import { prisma } from '@mercantix/database';
+import { prisma, OrderStatus } from '@mercantix/database';
 import { RoleName } from '@mercantix/contracts';
 import { requireAuth } from '@/lib/server/auth';
 import { sendEmail } from '@/lib/server/email';
+
+function deriveOrderStatus(
+  itemStatuses: string[],
+  currentOrderStatus: OrderStatus,
+): OrderStatus {
+  if (itemStatuses.every((s) => s === 'CANCELLED')) return 'CANCELLED';
+  const active = itemStatuses.filter((s) => s !== 'CANCELLED');
+  if (active.every((s) => s === 'DELIVERED')) return 'DELIVERED';
+  if (active.every((s) => s === 'SHIPPED' || s === 'DELIVERED')) return 'SHIPPED';
+  if (
+    (currentOrderStatus === 'PAID' || currentOrderStatus === 'PENDING_PAYMENT') &&
+    active.some((s) => s === 'ACCEPTED' || s === 'PACKED' || s === 'SHIPPED' || s === 'DELIVERED')
+  ) {
+    return 'PROCESSING';
+  }
+  return currentOrderStatus;
+}
 
 export async function PATCH(
   req: NextRequest,
@@ -22,17 +39,47 @@ export async function PATCH(
     }
 
     const { status, trackingNumber, trackingCarrier } = await req.json();
-    const updated = await prisma.orderItem.update({
-      where: { id: params.itemId },
-      data: {
-        status,
-        ...(trackingNumber !== undefined ? { trackingNumber } : {}),
-        ...(trackingCarrier !== undefined ? { trackingCarrier } : {}),
-      },
-      include: {
-        product: { select: { name: true } },
-        order: { include: { buyer: { select: { email: true } } } },
-      },
+
+    const updated = await prisma.$transaction(async (tx) => {
+      const updatedItem = await tx.orderItem.update({
+        where: { id: params.itemId },
+        data: {
+          status,
+          ...(trackingNumber !== undefined ? { trackingNumber } : {}),
+          ...(trackingCarrier !== undefined ? { trackingCarrier } : {}),
+        },
+        include: {
+          product: { select: { name: true } },
+          order: {
+            include: {
+              buyer: { select: { email: true } },
+              orderItems: { select: { status: true } },
+            },
+          },
+        },
+      });
+
+      const nextOrderStatus = deriveOrderStatus(
+        updatedItem.order.orderItems.map((i) => i.status),
+        updatedItem.order.status,
+      );
+
+      if (nextOrderStatus !== updatedItem.order.status) {
+        await tx.order.update({
+          where: { id: updatedItem.orderId },
+          data: { status: nextOrderStatus },
+        });
+        await tx.orderEvent.create({
+          data: {
+            orderId: updatedItem.orderId,
+            previousStatus: updatedItem.order.status,
+            newStatus: nextOrderStatus,
+            actorId: auth.user.sub,
+          },
+        });
+      }
+
+      return updatedItem;
     });
 
     if ((status === 'SHIPPED' || status === 'DELIVERED') && updated.order?.buyer?.email) {

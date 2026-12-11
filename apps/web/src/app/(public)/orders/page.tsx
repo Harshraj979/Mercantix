@@ -16,12 +16,13 @@ const STEPS: { key: OrderStatus; label: string }[] = [
 ];
 
 export default function BuyerOrdersPage() {
-  const { accessToken, isAuthenticated } = useAuthStore();
+  const { accessToken, isAuthenticated, hasHydrated } = useAuthStore();
   const [orders, setOrders] = useState<OrderResponse[]>([]);
   const [loading, setLoading] = useState(true);
+  const [cancellingId, setCancellingId] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
 
-  useEffect(() => {
+  const loadOrders = () => {
     if (!accessToken) {
       setLoading(false);
       return;
@@ -31,7 +32,38 @@ export default function BuyerOrdersPage() {
       .then((res) => setOrders(res.data || []))
       .catch((err: any) => setError(err?.message || 'Failed to load orders'))
       .finally(() => setLoading(false));
-  }, [accessToken]);
+  };
+
+  useEffect(() => {
+    if (!hasHydrated) return;
+    loadOrders();
+  }, [hasHydrated, accessToken]);
+
+  const handleCancelOrder = async (orderId: string) => {
+    if (!accessToken) return;
+    setCancellingId(orderId);
+    setError(null);
+    try {
+      await apiClient(`/orders/${orderId}/cancel`, {
+        method: 'POST',
+        token: accessToken,
+      });
+      loadOrders();
+    } catch (err: any) {
+      setError(err?.message || 'Failed to cancel order');
+    } finally {
+      setCancellingId(null);
+    }
+  };
+
+  if (!hasHydrated || loading) {
+    return (
+      <div className="flex flex-col items-center justify-center py-24 gap-3 text-ink-secondary">
+        <Loader2 className="h-7 w-7 animate-spin text-accent" />
+        <p className="text-[13px]">Loading your orders</p>
+      </div>
+    );
+  }
 
   if (!isAuthenticated || !accessToken) {
     return (
@@ -47,15 +79,6 @@ export default function BuyerOrdersPage() {
         >
           Sign in
         </Link>
-      </div>
-    );
-  }
-
-  if (loading) {
-    return (
-      <div className="flex flex-col items-center justify-center py-24 gap-3 text-ink-secondary">
-        <Loader2 className="h-7 w-7 animate-spin text-accent" />
-        <p className="text-[13px]">Loading your orders</p>
       </div>
     );
   }
@@ -119,17 +142,36 @@ export default function BuyerOrdersPage() {
                     </div>
                   </div>
 
-                  <span
-                    className={`px-2.5 py-1 rounded-md text-[11px] font-mono border ${
-                      order.status === OrderStatus.DELIVERED || order.status === OrderStatus.PAID
-                        ? 'bg-ok/10 text-ok border-ok/20'
-                        : isCancelled
-                        ? 'bg-danger/10 text-danger border-danger/20'
-                        : 'bg-warn/10 text-warn border-warn/20'
-                    }`}
-                  >
-                    {order.status}
-                  </span>
+                  <div className="flex items-center gap-2.5 flex-wrap">
+                    {order.status === OrderStatus.PENDING_PAYMENT && (
+                      <>
+                        <Link
+                          href={`/checkout?orderId=${order.id}`}
+                          className="px-3 h-8 bg-accent hover:bg-accent-hover text-white rounded-lg text-[12px] font-medium inline-flex items-center transition-colors"
+                        >
+                          Complete payment
+                        </Link>
+                        <button
+                          onClick={() => handleCancelOrder(order.id)}
+                          disabled={cancellingId === order.id}
+                          className="px-3 h-8 border border-edge bg-surface hover:bg-well text-ink-secondary rounded-lg text-[12px] font-medium transition-colors"
+                        >
+                          {cancellingId === order.id ? 'Cancelling...' : 'Cancel order'}
+                        </button>
+                      </>
+                    )}
+                    <span
+                      className={`px-2.5 py-1 rounded-md text-[11px] font-mono border ${
+                        order.status === OrderStatus.DELIVERED || order.status === OrderStatus.PAID
+                          ? 'bg-ok/10 text-ok border-ok/20'
+                          : isCancelled
+                          ? 'bg-danger/10 text-danger border-danger/20'
+                          : 'bg-warn/10 text-warn border-warn/20'
+                      }`}
+                    >
+                      {order.status}
+                    </span>
+                  </div>
                 </div>
 
                 {/* Order Progress Stepper */}
