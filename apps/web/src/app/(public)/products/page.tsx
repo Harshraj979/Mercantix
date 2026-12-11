@@ -128,11 +128,23 @@ function ProductsCatalog() {
           className="h-9 px-3 text-[13px] rounded-lg border border-edge bg-canvas text-ink focus:outline-none focus:border-ink"
         >
           <option value="">All categories</option>
-          {categories.map((cat) => (
-            <option key={cat.id} value={cat.id}>
-              {cat.name}
-            </option>
-          ))}
+          {categories
+            .filter((c: any) => !c.parentId)
+            .map((parent: any) => {
+              const children = categories.filter((c: any) => c.parentId === parent.id);
+              return (
+                <React.Fragment key={parent.id}>
+                  <option value={parent.id}>
+                    {parent.name}{parent.productCount ? ` (${parent.productCount})` : ''}
+                  </option>
+                  {children.map((child: any) => (
+                    <option key={child.id} value={child.id}>
+                      &nbsp;&nbsp;— {child.name}{child.productCount ? ` (${child.productCount})` : ''}
+                    </option>
+                  ))}
+                </React.Fragment>
+              );
+            })}
         </select>
 
         <div className="flex items-center gap-2">

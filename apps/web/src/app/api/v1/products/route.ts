@@ -37,7 +37,15 @@ export async function GET(req: NextRequest) {
     }
 
     const where: any = { status: 'ACTIVE' };
-    if (categoryId) where.categoryId = categoryId;
+    if (categoryId) {
+      const children = await prisma.category.findMany({
+        where: { parentId: categoryId },
+        select: { id: true },
+      });
+      where.categoryId = children.length > 0
+        ? { in: [categoryId, ...children.map((c) => c.id)] }
+        : categoryId;
+    }
 
     const minPrice = minPriceRaw ? Number(minPriceRaw) : NaN;
     const maxPrice = maxPriceRaw ? Number(maxPriceRaw) : NaN;

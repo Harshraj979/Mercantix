@@ -37,8 +37,8 @@ function parseCategoryLevels(raw: string | undefined): [string, string | null] {
       .split('>>')
       .map((s) => s.trim())
       .filter(Boolean);
-    if (parts.length === 0) return ['General', null];
-    return [parts[0].slice(0, 60), parts[1] ? parts[1].slice(0, 60) : null];
+    if (parts.length < 2) return ['General', null];
+    return [parts[0].slice(0, 60), parts[1].slice(0, 60)];
   } catch {
     return ['General', null];
   }

@@ -26,6 +26,11 @@ export default function HomePage() {
 
   const spotlight = products[0];
 
+  const topCategories = categories
+    .filter((c: any) => !c.parentId)
+    .sort((a: any, b: any) => (b.productCount || 0) - (a.productCount || 0))
+    .slice(0, 12);
+
   return (
     <div className="space-y-16 py-4 sm:py-8">
       {/* Storefront Hero */}
@@ -96,8 +101,8 @@ export default function HomePage() {
         </div>
       </section>
 
-      {/* Category Pills */}
-      {categories.length > 0 && (
+      {/* Category Pills (top-level only) */}
+      {topCategories.length > 0 && (
         <section className="flex items-center gap-2 overflow-x-auto pb-1">
           <Link
             href="/products"
@@ -105,7 +110,7 @@ export default function HomePage() {
           >
             All items
           </Link>
-          {categories.map((cat) => (
+          {topCategories.map((cat) => (
             <Link
               key={cat.id}
               href={`/products?categoryId=${cat.id}`}
